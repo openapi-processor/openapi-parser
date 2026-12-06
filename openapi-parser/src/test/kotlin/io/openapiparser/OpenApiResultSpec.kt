@@ -7,6 +7,7 @@ package io.openapiparser
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.mockk
@@ -21,6 +22,7 @@ import io.openapiprocessor.jsonschema.validator.Validator
 import java.net.URI
 import io.openapiparser.model.v30.OpenApi as OpenApi30
 import io.openapiparser.model.v31.OpenApi as OpenApi31
+import io.openapiparser.model.v32.OpenApi as OpenApi32
 
 class OpenApiResultSpec: StringSpec({
 
@@ -98,5 +100,57 @@ class OpenApiResultSpec: StringSpec({
 
         val valid = result.validate(validator, schemaStore)
         valid.shouldBe(false)
+    }
+
+    "should have version 32" {
+        val result = OpenApiResult32(mockk<Context>(), Bucket.empty(), DocumentStore())
+
+        result.version shouldBe OpenApiVersion.V32
+    }
+
+    "should return api 32" {
+        val result = OpenApiResult32(mockk<Context>(), Bucket.empty(), DocumentStore())
+
+        result.getModel(OpenApi32::class.java).shouldBeInstanceOf<OpenApi32>()
+    }
+
+    "should validate api 32" {
+        val parser = ApiBuilder()
+            .withApi("""
+                openapi: 3.2.0
+                bad: property
+            """.trimIndent())
+            .buildParser()
+
+        val result = parser.parse(URI("file:///openapi.yaml"))
+
+        val schemaStore = SchemaStore(DocumentLoader(UriReader(), JacksonConverter ()))
+        schemaStore.registerDraft202012()
+        val validator = Validator()
+
+        val valid = result.validate(validator, schemaStore)
+        valid.shouldBe(false)
+        result.validationErrors.shouldNotBeEmpty()
+    }
+
+    "should validate valid api 32" {
+        val parser = ApiBuilder()
+            .withApi("""
+                openapi: 3.2.0
+                info:
+                  title: valid
+                  version: 1.0.0
+                paths: {}
+            """.trimIndent())
+            .buildParser()
+
+        val result = parser.parse(URI("file:///openapi.yaml"))
+
+        val schemaStore = SchemaStore(DocumentLoader(UriReader(), JacksonConverter ()))
+        schemaStore.registerDraft202012()
+        val validator = Validator()
+
+        val valid = result.validate(validator, schemaStore)
+        valid.shouldBe(true)
     }
 })

@@ -9,7 +9,7 @@ import java.net.URI;
 
 public class OpenApiSchemas {
     public static URI    OPENAPI_SCHEMA_32_ID = id("https://spec.openapis.org/oas/3.2/schema/2025-09-17");
-    public static String OPENAPI_SCHEMA_32 = "/openapi/3.2/schema/2025-09-15.yaml";
+    public static String OPENAPI_SCHEMA_32 = "/openapi/3.2/schema/2025-09-17";
     public static String OPENAPI_VERSION_32_LATEST = "3.2.0";
 
     public static URI    OPENAPI_SCHEMA_31_ID = id("https://spec.openapis.org/oas/3.1/schema/2025-09-15");
