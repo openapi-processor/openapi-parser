@@ -8,13 +8,13 @@ package io.openapiparser;
 import java.net.URI;
 
 public class OpenApiSchemas {
-    public static URI    OPENAPI_SCHEMA_32_ID = id("https://spec.openapis.org/oas/3.2/schema/2025-09-17");
-    public static String OPENAPI_SCHEMA_32 = "/openapi/3.2/schema/2025-09-17";
-    public static String OPENAPI_VERSION_32_LATEST = "3.2.0";
+    public static URI    OPENAPI_SCHEMA_32_ID = id("https://spec.openapis.org/oas/3.2/schema/2026-11-12");
+    public static String OPENAPI_SCHEMA_32 = "/openapi/3.2/schema/2026-11-12";
+    public static String OPENAPI_VERSION_32_LATEST = "3.2.1";
 
-    public static URI    OPENAPI_SCHEMA_31_ID = id("https://spec.openapis.org/oas/3.1/schema/2025-09-15");
-    public static String OPENAPI_SCHEMA_31 = "/openapi/3.1/schema/2025-09-15";
-    public static String OPENAPI_VERSION_31_LATEST = "3.1.1";
+    public static URI    OPENAPI_SCHEMA_31_ID = id("https://spec.openapis.org/oas/3.1/schema/2026-11-05");
+    public static String OPENAPI_SCHEMA_31 = "/openapi/3.1/schema/2026-11-05";
+    public static String OPENAPI_VERSION_31_LATEST = "3.1.2";
 
     public static URI    OPENAPI_SCHEMA_30_ID = id("https://spec.openapis.org/oas/3.0/schema/2024-10-18");
     public static String OPENAPI_SCHEMA_30 = "/openapi/3.0/schema/2024-10-18";

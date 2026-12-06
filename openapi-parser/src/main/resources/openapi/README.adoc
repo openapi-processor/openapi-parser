@@ -1,13 +1,15 @@
-:openapi: https://www.openapis.org/
+:openapi: https://spec.openapis.org/oas/
+:schemas: https://github.com/OAI/spec.openapis.org/tree/main/oas
 :license: https://github.com/OAI/OpenAPI-Specification/blob/main/LICENSE
 
 = OpenAPI
 
-this folder contains copies of the latest link:{openapi}[OpenAPI] JSON Schema files:
 
-** https://github.com/OAI/OpenAPI-Specification/tree/gh-pages/oas/3.2
-** https://github.com/OAI/OpenAPI-Specification/tree/gh-pages/oas/3.1
-** https://github.com/OAI/OpenAPI-Specification/tree/gh-pages/oas/3.0
+this folder contains copies of the latest link:{openapi}[OpenAPI] JSON Schema files from:
+
+** link:{schemas}/oas/3.2
+** link:{schemas}/oas/3.1
+** link:{schemas}/oas/3.0
 
 == License
 
