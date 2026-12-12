@@ -75,8 +75,8 @@ public interface OpenApiResult {
      * run schema validation. Retrieve the collection of validation messages from {@link #getValidationErrors()}.
      * Throws since 2027.1, previously it swallowed all exceptions.
      *
-     * @param validator json schema validator
-     * @param schemaStore json schema store
+     * @param validator JSON schema validator
+     * @param schemaStore JSON schema store
      * @throws ValidationException wraps any thrown exception.
      * @return true if valid, else false.
      */
