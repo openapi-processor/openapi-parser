@@ -18,8 +18,7 @@ import io.openapiparser.model.v30.Schema as Schema30
 class RefSpec: StringSpec({
 
     "parses ref into another file" {
-        val api = ApiBuilder()
-            .buildOpenApi30("/v30/ref-into-another-file/openapi.yaml")
+        val api = ApiBuilder().buildOpenApi30("/v30/ref-into-another-file/openapi.yaml")
 
         val schema = api.getResponseSchema("/foo", "200", "application/json")
         schema.ref shouldBe "foo.yaml#/Foo"
