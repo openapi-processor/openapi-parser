@@ -1,0 +1,14 @@
+openapi: 3.1.2
+info:
+  title: missing $ref
+  version: '1'
+paths:
+  /foo:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: 'external.yaml#/components/schemas/Missing'

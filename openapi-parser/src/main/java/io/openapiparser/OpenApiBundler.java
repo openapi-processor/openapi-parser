@@ -42,6 +42,8 @@ public class OpenApiBundler {
     private final Map<String, @Nullable Object> pathItems = new LinkedHashMap<> ();
     private final Map<String, @Nullable Object> mediaTypes = new LinkedHashMap<> ();
 
+    private final List<BundleError> errors = new ArrayList<> ();
+
     public OpenApiBundler (Context context, DocumentStore documents, Bucket root) {
         this.context = context;
         this.documents = documents.copy ();
@@ -51,13 +53,22 @@ public class OpenApiBundler {
         this.version = OpenApiVersionParser.parseVersion(rootDocument);
     }
 
-    public Map<String, @Nullable Object> bundle () {
+    public @Nullable Map<String, @Nullable Object> bundle () {
         Bucket bundled = createBucket(root.getScope(), rootDocument, root.getLocation());
+        if (bundled == null) {
+            errors.add(new BundleError("empty input", root.getLocation()));
+            return null;
+        }
+
         walkBucket (bundled);
 
         Map<String, @Nullable Object> rawValues = bundled.getRawValues ();
         mergeComponents (rawValues);
         return rawValues;
+    }
+
+    public List<BundleError> getErrors() {
+        return errors;
     }
 
     private void mergeComponents (Map<String, @Nullable Object> bundle) {
@@ -173,6 +184,11 @@ public class OpenApiBundler {
 
         RawValue refValue = getRefValue (documentBucket, refPointer);
         Bucket refBucket = getRefBucket (refPointer, refValue);
+        if(refBucket == null) {
+            // found missing $ref
+            errors.add(new BundleError(String.format("missing $ref target: %s", refPointer), location));
+            return null;
+        }
 
         Runnable result = null;
         if (isSchemaRef (location, refBucket) && external) {
@@ -313,8 +329,8 @@ public class OpenApiBundler {
         return refValue;
     }
 
-    private Bucket getRefBucket(JsonPointer refPointer, RawValue refValue) {
-        return createBucket(refValue.getScope(), refValue.getValue(), refPointer);
+    private @Nullable Bucket getRefBucket(JsonPointer refPointer, RawValue refValue) {
+        return Bucket.createBucket(refValue.getScope(), refValue.getValue(), refPointer);
     }
 
     private Bucket createDocumentBucket(URI documentUri) {
@@ -331,13 +347,8 @@ public class OpenApiBundler {
         return createBucket(scope, document, JsonPointer.empty());
     }
 
-    private Bucket createBucket(Scope scope, @Nullable Object source, JsonPointer location) {
-        Bucket bucket = Bucket.createBucket(scope, source, location);
-        if (bucket == null) {
-            throw new BucketException(scope.getDocumentUri());
-        }
-
-        return bucket;
+    private @Nullable Bucket createBucket(Scope scope, @Nullable Object source, JsonPointer location) {
+        return Bucket.createBucket(scope, source, location);
     }
 
     private String createRefPointer (String type, String refName) {

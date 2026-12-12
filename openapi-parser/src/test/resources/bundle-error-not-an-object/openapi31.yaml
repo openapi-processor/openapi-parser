@@ -1,0 +1,17 @@
+openapi: 3.1.2
+info:
+  title: not an object
+  version: '1'
+paths:
+  /foo:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StringSchema'
+components:
+  schemas:
+    StringSchema: "not an object"

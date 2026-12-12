@@ -10,6 +10,7 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.openapiprocessor.jackson.JacksonConverter
@@ -55,10 +56,16 @@ class OpenApiBundlerSpec : FreeSpec({
     }
 
     fun getObject(bucket: Bucket, jsonPointer: String): Map<String, Any?> {
-        return asObject(bucket.getRawValue(from(jsonPointer))!!.value)
+        return asObject(bucket.getRawValue(from(jsonPointer)).value)
     }
 
     data class Data(val api: String, val bundle: (result: ResolverResult) -> Bucket)
+
+    fun createBundler(result: ResolverResult): OpenApiBundler {
+        val context = Context(result.scope, result.registry)
+        val bucket = Bucket(result.scope, asObject(result.document))
+        return OpenApiBundler(context, result.documents, bucket)
+    }
 
     "do not walk array on simple type" - {
         val context = Context(Scope.empty(), ReferenceRegistry())
@@ -395,6 +402,133 @@ class OpenApiBundlerSpec : FreeSpec({
         val response = getObject(bundled, "/paths/~1foo/get/responses/200/content/application~1json")
         response[$$"$ref"].shouldBe("#/components/mediaTypes/Bar")
         getObject(bundled, "/components/mediaTypes/Bar").shouldNotBeNull()
+    }
+
+    withData(
+        mapOf(
+            $$"bundle reports error when $ref target is missing, 30" to "/bundle-error-missing-target/openapi30.yaml",
+            $$"bundle reports error when $ref target is missing, 31" to "/bundle-error-missing-target/openapi31.yaml",
+            $$"bundle reports error when $ref target is missing, 32" to "/bundle-error-missing-target/openapi32.yaml"
+        )
+    ) { api ->
+        val result = resolve(api)
+        val bundler = createBundler(result)
+
+        val bundled = bundler.bundle()
+        bundled.shouldNotBeNull()
+
+        val errors = bundler.errors
+        errors shouldHaveSize 1
+        val error = errors.first()
+        error.message shouldBe $$"missing $ref target: /components/schemas/Missing"
+        error.location shouldBe from($$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref")
+    }
+
+    withData(
+        mapOf(
+            $$"bundle reports error when $ref target is null, 30" to "/bundle-error-null-target/openapi30.yaml",
+            $$"bundle reports error when $ref target is null, 31" to "/bundle-error-null-target/openapi31.yaml",
+            $$"bundle reports error when $ref target is null, 32" to "/bundle-error-null-target/openapi32.yaml"
+        )
+    ) { api ->
+        val result = resolve(api)
+        val bundler = createBundler(result)
+
+        val bundled = bundler.bundle()
+        bundled.shouldNotBeNull()
+
+        val errors = bundler.errors
+        errors shouldHaveSize 1
+        val error = errors.first()
+        error.message shouldBe $$"missing $ref target: /components/schemas/NullSchema"
+        error.location shouldBe from($$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref")
+    }
+
+    withData(
+        mapOf(
+            $$"bundle reports error when $ref target is not an object, 30" to "/bundle-error-not-an-object/openapi30.yaml",
+            $$"bundle reports error when $ref target is not an object, 31" to "/bundle-error-not-an-object/openapi31.yaml",
+            $$"bundle reports error when $ref target is not an object, 32" to "/bundle-error-not-an-object/openapi32.yaml"
+        )
+    ) { api ->
+        val result = resolve(api)
+        val bundler = createBundler(result)
+
+        val bundled = bundler.bundle()
+        bundled.shouldNotBeNull()
+
+        val errors = bundler.errors
+        errors shouldHaveSize 1
+        val error = errors.first()
+        error.message shouldBe $$"missing $ref target: /components/schemas/StringSchema"
+        error.location shouldBe from($$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref")
+    }
+
+    withData(
+        mapOf(
+            $$"bundle reports error when external $ref target is missing, 30" to "/bundle-error-external-missing-target/openapi30.yaml",
+            $$"bundle reports error when external $ref target is missing, 31" to "/bundle-error-external-missing-target/openapi31.yaml",
+            $$"bundle reports error when external $ref target is missing, 32" to "/bundle-error-external-missing-target/openapi32.yaml"
+        )
+    ) { api ->
+        val result = resolve(api)
+        val bundler = createBundler(result)
+
+        val bundled = bundler.bundle()
+        bundled.shouldNotBeNull()
+
+        val errors = bundler.errors
+        errors shouldHaveSize 1
+        val error = errors.first()
+        error.message shouldBe $$"missing $ref target: /components/schemas/Missing"
+        error.location shouldBe from($$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref")
+    }
+
+    withData(
+        mapOf(
+            $$"bundle reports error when external $ref target is null, 30" to "/bundle-error-external-null-target/openapi30.yaml",
+            $$"bundle reports error when external $ref target is null, 31" to "/bundle-error-external-null-target/openapi31.yaml",
+            $$"bundle reports error when external $ref target is null, 32" to "/bundle-error-external-null-target/openapi32.yaml"
+        )
+    ) { api ->
+        val result = resolve(api)
+        val bundler = createBundler(result)
+
+        val bundled = bundler.bundle()
+        bundled.shouldNotBeNull()
+
+        val errors = bundler.errors
+        errors shouldHaveSize 1
+        val error = errors.first()
+        error.message shouldBe $$"missing $ref target: /components/schemas/NullSchema"
+        error.location shouldBe from($$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref")
+    }
+
+    "bundle reports errors for various missing component types" - {
+        val result = resolve("/bundle-error-missing-components/openapi32.yaml")
+        val bundler = createBundler(result)
+
+        val bundled = bundler.bundle()
+        bundled.shouldNotBeNull()
+
+        val errors = bundler.errors
+        errors shouldHaveSize 6
+        errors.map { it.message } shouldBe listOf(
+            $$"missing $ref target: /components/pathItems/MissingPath",
+            $$"missing $ref target: /components/parameters/MissingParam",
+            $$"missing $ref target: /components/responses/MissingResponse",
+            $$"missing $ref target: /components/requestBodies/MissingBody",
+            $$"missing $ref target: /components/headers/MissingHeader",
+            $$"missing $ref target: /components/mediaTypes/MissingMediaType"
+        )
+        errors.map { it.location } shouldBe listOf(
+            from($$"/paths/~1foo/$ref"),
+            from($$"/paths/~1foo/get/parameters/0/$ref"),
+            from($$"/paths/~1foo/get/responses/200/$ref"),
+            from($$"/paths/~1foo/post/requestBody/$ref"),
+            from($$"/paths/~1foo/post/responses/200/headers/X-Header/$ref"),
+            from($$"/paths/~1foo/post/responses/200/content/application~1json/$ref")
+        )
     }
 
    // conflict if name of bundled component is already used

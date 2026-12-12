@@ -1,0 +1,17 @@
+openapi: 3.0.4
+info:
+  title: null target
+  version: '1'
+paths:
+  /foo:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NullSchema'
+components:
+  schemas:
+    NullSchema: null
