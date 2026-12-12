@@ -108,14 +108,14 @@ public class ReferenceRegistry {
         return getReference (absoluteRef);
     }
 
-    public void addReference (Ref ref, Scope valueScope, Object document) {
+    public void addReference (Ref ref, Scope valueScope, @Nullable Object document) {
         references.put (
             new ReferenceKey (ref.getAbsoluteUri (), ReferenceType.STATIC),
             new Reference (ref, new RefValue(valueScope, document))
         );
     }
 
-    public void addDynamicReference (Ref ref, Scope valueScope, Object document) {
+    public void addDynamicReference (Ref ref, Scope valueScope, @Nullable Object document) {
         references.put (
             new ReferenceKey (ref.getAbsoluteUri (), ReferenceType.DYNAMIC),
             new Reference (ref, new RefValue(valueScope, document))

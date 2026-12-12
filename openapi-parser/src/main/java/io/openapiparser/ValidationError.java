@@ -5,17 +5,21 @@
 
 package io.openapiparser;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
+
 public class ValidationError {
+    public static final String NULL = "-";
+
     private final String instanceLocation;
-    private final String keywordLocation;
-    private final String keywordLocationAbsolute;
+    private final @Nullable String keywordLocation;
+    private final @Nullable String keywordLocationAbsolute;
 
     private final String text;
 
     public ValidationError (
         String instanceLocation,
-        String keywordLocation,
-        String keywordLocationAbsolute,
+        @Nullable String keywordLocation,
+        @Nullable String keywordLocationAbsolute,
         String text
     ) {
         this.instanceLocation = instanceLocation;
@@ -24,16 +28,23 @@ public class ValidationError {
         this.text = text;
     }
 
+    public ValidationError (
+        String instanceLocation,
+        String text
+    ) {
+        this(instanceLocation, null, null, text);
+    }
+
     public String getInstanceLocation () {
         return instanceLocation;
     }
 
     public String getKeywordLocation () {
-        return keywordLocation;
+        return keywordLocation == null ? NULL : keywordLocation;
     }
 
     public String getKeywordLocationAbsolute () {
-        return keywordLocationAbsolute;
+        return keywordLocationAbsolute == null ? NULL : keywordLocationAbsolute;
     }
 
     public String getText () {

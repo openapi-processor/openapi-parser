@@ -10,7 +10,6 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -199,8 +198,8 @@ class OpenApiResultSpec: StringSpec({
         val error = errors.first()
 
         error.instanceLocation shouldBe $$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref"
-        error.keywordLocation shouldBe null
-        error.keywordLocationAbsolute shouldBe null
+        error.keywordLocation shouldBe ValidationError.NULL
+        error.keywordLocationAbsolute shouldBe ValidationError.NULL
         error.text shouldContain $$"missing $ref target"
     }
 
@@ -245,8 +244,8 @@ class OpenApiResultSpec: StringSpec({
         val error = errors.first()
 
         error.instanceLocation shouldBe $$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref"
-        error.keywordLocation shouldBe null
-        error.keywordLocationAbsolute shouldBe null
+        error.keywordLocation shouldBe ValidationError.NULL
+        error.keywordLocationAbsolute shouldBe ValidationError.NULL
         error.text shouldContain $$"missing $ref target"
     }
 
@@ -290,8 +289,8 @@ class OpenApiResultSpec: StringSpec({
         val error = errors.first()
 
         error.instanceLocation shouldBe $$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref"
-        error.keywordLocation shouldBe null
-        error.keywordLocationAbsolute shouldBe null
+        error.keywordLocation shouldBe ValidationError.NULL
+        error.keywordLocationAbsolute shouldBe ValidationError.NULL
         error.text shouldContain $$"missing $ref target"
     }
 })

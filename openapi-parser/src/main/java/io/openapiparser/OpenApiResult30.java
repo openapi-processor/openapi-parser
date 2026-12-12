@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -67,9 +68,12 @@ public class OpenApiResult30 implements OpenApiResult {
                 .stream()
                 .map(error -> new ValidationError(
                         error.getLocation().toString(),
-                        null,
-                        null,
-                        error.getMessage())).toList();
+                        error.getMessage()))
+                .toList();
+
+        if (bundle == null) {
+           return new HashMap<>();
+        }
 
         return bundle;
     }

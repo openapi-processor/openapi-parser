@@ -71,7 +71,7 @@ public class ResolverContext {
         registry.addDynamicReference (ref, ref.getScope (), document);
     }
 
-    public void addRef (Ref ref, Scope scope, Object document) {
+    public void addRef (Ref ref, Scope scope, @Nullable Object document) {
         if (registry.hasReference (ref.getAbsoluteUri ())) {
             return;
         }

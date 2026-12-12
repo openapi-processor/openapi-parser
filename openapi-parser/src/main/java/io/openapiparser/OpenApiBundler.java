@@ -174,6 +174,9 @@ public class OpenApiBundler {
         URI documentUri = reference.getDocumentUri ();
         boolean external = isExternalDocument (documentUri);
         Bucket documentBucket = createDocumentBucket(documentUri);
+        if (documentBucket == null) {
+            return null;
+        }
 
         JsonPointer refPointer = reference.getPointer ();
         String refName = refPointer.tail ();
@@ -333,7 +336,7 @@ public class OpenApiBundler {
         return Bucket.createBucket(refValue.getScope(), refValue.getValue(), refPointer);
     }
 
-    private Bucket createDocumentBucket(URI documentUri) {
+    private @Nullable Bucket createDocumentBucket(URI documentUri) {
         Object document = documents.get (documentUri);
         if (document == null) {
             throw new BundleException (documentUri);
@@ -342,7 +345,7 @@ public class OpenApiBundler {
         return createBucket(documentUri, document);
     }
 
-    private Bucket createBucket(URI documentUri, Object document) {
+    private @Nullable Bucket createBucket(URI documentUri, Object document) {
         Scope scope = createScope (documentUri, document, context.getVersion());
         return createBucket(scope, document, JsonPointer.empty());
     }
