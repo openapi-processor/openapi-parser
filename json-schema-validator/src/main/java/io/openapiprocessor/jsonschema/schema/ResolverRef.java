@@ -231,7 +231,7 @@ public class ResolverRef {
                 throw new ResolverException (String.format ("failed to resolve ref <%s/%s>.", documentUri, ref));
             }
 
-            context.addRef (ref, referenced.getScope (), requiresNonNull(referenced.getValue ()));
+            context.addRef (ref, referenced.getScope (), referenced.getValue ());
         });
     }
 
