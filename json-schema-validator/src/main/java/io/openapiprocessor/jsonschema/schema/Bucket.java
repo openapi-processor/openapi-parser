@@ -12,7 +12,6 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.net.URI;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -204,29 +203,30 @@ public class Bucket {
      * @param pointer property location
      * @return raw value or null if the property does not exist
      */
-    public @Nullable RawValue getRawValue (JsonPointer pointer) {
+    public RawValue getRawValue (JsonPointer pointer) {
         JsonPointer current = JsonPointer.empty ();
-        Object value = properties;
+        @Nullable Object value = properties;
         Scope scope = this.scope;
 
         for (String token: pointer.getTokens ()) {
             current = current.append (token);
 
-            if (value == properties) {
-                Map<String, @Nullable Object> self = Types.asObject (value);
-                value = getObjectValue (self, current);
-
-            } else if (Types.isObject (value)) {
+            if (Types.isObject (value)) {
                 Map<String, @Nullable Object> object = Types.asObject (value);
-
                 value = getObjectValue (object, current);
-                scope = scope.move (value);
+                if (value != null) {
+                    scope = scope.move (value);
+                }
 
             } else if (Types.isArray (value)) {
                 Collection<@Nullable Object> array = Types.asCol (value);
-
                 value = getArrayValue (array, current);
-                scope = scope.move (value);
+                if (value != null) {
+                    scope = scope.move (value);
+                }
+            } else {
+                // don't need to check remaining tokens if we encounter null
+                return new RawValue (scope, null);
             }
         }
 
@@ -241,20 +241,12 @@ public class Bucket {
         return value.getValue ();
     }
 
-    private Object getObjectValue (Map<String, @Nullable Object> object, JsonPointer pointer) {
-        Object value = object.get (pointer.tail ());
-        if (value == null) {
-            throw new NoValueException (pointer.toString ());
-        }
-        return value;
+    private @Nullable Object getObjectValue (Map<String, @Nullable Object> object, JsonPointer pointer) {
+        return object.get (pointer.tail ());
     }
 
-    private Object getArrayValue (Collection<@Nullable Object> array, JsonPointer pointer) {
-        Object value = array.toArray ()[pointer.tailIndex ()];
-        if (value == null) {
-            throw new NoValueException(pointer.toString ());
-        }
-        return value;
+    private @Nullable Object getArrayValue (Collection<@Nullable Object> array, JsonPointer pointer) {
+        return array.toArray ()[pointer.tailIndex ()];
     }
 
     /**

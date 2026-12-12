@@ -13,10 +13,10 @@ import io.kotest.matchers.maps.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import io.openapiprocessor.jsonschema.converter.NoValueException
 import io.openapiprocessor.jsonschema.converter.TypeMismatchException
 import io.openapiprocessor.jsonschema.schema.Scope.createScope
-import io.openapiprocessor.jsonschema.support.Uris.*
+import io.openapiprocessor.jsonschema.support.Uris.createUri
+import io.openapiprocessor.jsonschema.support.Uris.emptyUri
 import java.net.URI
 
 class BucketSpec: StringSpec({
@@ -147,15 +147,136 @@ class BucketSpec: StringSpec({
         bucket.getRawValueValue(JsonPointer.from(null)) shouldBe bucket.rawValues
     }
 
-    "throws if get object value is null" {
+    "get root raw value" {
         val bucket = Bucket(
             createScope(createUri("https://document")),
             JsonPointer.from("/me"),
-            mapOf())
+            mapOf(
+                "string" to "bar",
+                "number" to 42,
+                "boolean" to true,
+                "object" to mapOf("nested" to "val"),
+                "array" to listOf("item"),
+                "null" to null
+            )
+        )
 
-        shouldThrow<NoValueException> {
-            bucket.getRawValueValue(JsonPointer.from("/object"))
-        }
+        bucket.getRawValue(JsonPointer.from("/string")).value shouldBe "bar"
+        bucket.getRawValue(JsonPointer.from("/number")).value shouldBe 42
+        bucket.getRawValue(JsonPointer.from("/boolean")).value shouldBe true
+        bucket.getRawValue(JsonPointer.from("/object")).value shouldBe mapOf("nested" to "val")
+        bucket.getRawValue(JsonPointer.from("/array")).value shouldBe listOf("item")
+        bucket.getRawValue(JsonPointer.from("/null")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/missing")).value.shouldBeNull()
+    }
+
+    "get nested raw value (one level)" {
+        val bucket = Bucket(
+            createScope(createUri("https://document")),
+            JsonPointer.from("/me"),
+            mapOf(
+                "object" to mapOf(
+                    "string" to "foo",
+                    "null" to null
+                ),
+                "emptyObject" to mapOf<String, Any?>(),
+                "null" to null,
+            )
+        )
+
+        bucket.getRawValue(JsonPointer.from("/object/string")).value shouldBe "foo"
+        bucket.getRawValue(JsonPointer.from("/object/null")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/emptyObject/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/null/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/missing")).value.shouldBeNull()
+    }
+
+    "get nested raw value (two levels)" {
+        val bucket = Bucket(
+            createScope(createUri("https://document")),
+            JsonPointer.from("/me"),
+            mapOf(
+                "root" to mapOf(
+                    "node" to mapOf(
+                        "leaf" to "foo",
+                        "null" to null
+                    ),
+                    "emptyObject" to mapOf<String, Any?>(),
+                    "null" to null,
+                    "number" to 123
+                ),
+                "null" to null
+            )
+        )
+
+        bucket.getRawValue(JsonPointer.from("/root/node/leaf")).value shouldBe "foo"
+        bucket.getRawValue(JsonPointer.from("/root/node/null")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/root/emptyObject/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/root/null/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/root/missing/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/root/number/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/null/node/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/missing/node/missing")).value.shouldBeNull()
+    }
+
+    "get raw value inside array" {
+        val bucket = Bucket(
+            createScope(createUri("https://document")),
+            JsonPointer.from("/me"),
+            mapOf(
+                "array" to listOf(
+                    mapOf(
+                        "prop" to "foo",
+                        "null" to null
+                    ),
+                    mapOf<String, Any?>(),
+                    "string"
+                )
+            )
+        )
+
+        bucket.getRawValue(JsonPointer.from("/array/0/prop")).value shouldBe "foo"
+        bucket.getRawValue(JsonPointer.from("/array/0/null")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/array/1/missing")).value.shouldBeNull()
+        bucket.getRawValue(JsonPointer.from("/array/2/missing")).value.shouldBeNull()
+    }
+
+    "get raw value preserves scope when property is null or missing" {
+        val scope = Scope(createUri("https://host/document"), SchemaVersion.Draft4)
+        val bucket = Bucket(
+            scope, "/any", mapOf(
+                "root" to mapOf(
+                    "id" to "rootId",
+                    "null" to null,
+                    "nested" to mapOf<String, Any?>(
+                        "id" to "nestedId",
+                        "null" to null
+                    )
+                ),
+                "null" to null
+            )
+        )
+
+        val missingRoot = bucket.getRawValue(JsonPointer.from("/missing"))
+        missingRoot.scope.baseUri.toString() shouldBe "https://host/document"
+
+        val nullRoot = bucket.getRawValue(JsonPointer.from("/null"))
+        nullRoot.scope.baseUri.toString() shouldBe "https://host/document"
+
+        val rootObj = bucket.getRawValue(JsonPointer.from("/root"))
+        rootObj.scope.baseUri.toString() shouldBe "https://host/rootId"
+
+        val nullChild = bucket.getRawValue(JsonPointer.from("/root/null"))
+        nullChild.scope.baseUri.toString() shouldBe "https://host/rootId"
+
+        val missingChild = bucket.getRawValue(JsonPointer.from("/root/missing"))
+        missingChild.scope.baseUri.toString() shouldBe "https://host/rootId"
+
+        val nullLeaf = bucket.getRawValue(JsonPointer.from("/root/nested/null"))
+        nullLeaf.scope.baseUri.toString() shouldBe "https://host/nestedId"
+
+        val missingLeaf = bucket.getRawValue(JsonPointer.from("/root/nested/missing"))
+        missingLeaf.scope.baseUri.toString() shouldBe "https://host/nestedId"
     }
 
     "get array value by pointer" {
@@ -175,9 +296,7 @@ class BucketSpec: StringSpec({
             mapOf("array" to listOf(null))
         )
 
-        shouldThrow<NoValueException> {
-            bucket.getRawValueValue(JsonPointer.from("/array/0"))
-        }
+        bucket.getRawValue(JsonPointer.from("/array/0")).value.shouldBeNull()
     }
 
     "throws if get array value by pointer index does not exist" {
@@ -212,7 +331,7 @@ class BucketSpec: StringSpec({
         val pointer = JsonPointer.from("/definitions/foo/definitions/bar")
         val rawValue = bucket.getRawValue(pointer)
 
-        rawValue?.scope?.baseUri.toString() shouldBe "https://host/fooId"
+        rawValue.scope.baseUri.toString() shouldBe "https://host/fooId"
     }
 
     "get raw value, with scope is value scope" {
@@ -236,7 +355,7 @@ class BucketSpec: StringSpec({
         val pointer = JsonPointer.from("/definitions/foo/definitions/bar")
         val rawValue = bucket.getRawValue(pointer)
 
-        rawValue?.scope?.baseUri.toString() shouldBe "https://host/barId"
+        rawValue.scope.baseUri.toString() shouldBe "https://host/barId"
     }
 
     "get raw value, does not duplicate parent scope" {
@@ -250,7 +369,7 @@ class BucketSpec: StringSpec({
         val pointer = JsonPointer.empty()
         val rawValue = bucket.getRawValue(pointer)
 
-        rawValue?.scope?.baseUri.toString() shouldBe "https://host/document/self"
+        rawValue.scope.baseUri.toString() shouldBe "https://host/document/self"
     }
 
     "get raw value, does not duplicate parent scope with /" {
@@ -264,6 +383,6 @@ class BucketSpec: StringSpec({
         val pointer = JsonPointer.empty()
         val rawValue = bucket.getRawValue(pointer)
 
-        rawValue?.scope?.baseUri.toString() shouldBe "https://host/document/self/"
+        rawValue.scope.baseUri.toString() shouldBe "https://host/document/self/"
     }
 })
