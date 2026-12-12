@@ -10,6 +10,7 @@ import io.openapiprocessor.jsonschema.converter.*;
 import io.openapiprocessor.jsonschema.schema.Bucket;
 import io.openapiprocessor.jsonschema.schema.JsonPointer;
 import io.openapiparser.support.Experimental;
+import io.openapiprocessor.jsonschema.schema.RawValue;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.net.URI;
@@ -49,7 +50,11 @@ public class Properties {
 
     @Experimental
     public @Nullable Object getRawValueOf (String pointer) {
-        return bucket.getRawValueValue (JsonPointer.from (pointer));
+        RawValue value = bucket.getRawValue (JsonPointer.from (pointer));
+        if (value == null)
+            return null;
+
+        return value.getValue ();
     }
 
     @Experimental

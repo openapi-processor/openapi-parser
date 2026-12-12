@@ -233,6 +233,7 @@ public class Bucket {
         return new RawValue (scope, value);
     }
 
+    @Deprecated(since = "2027.1", forRemoval = true)
     public @Nullable Object getRawValueValue (JsonPointer pointer) {
         RawValue value = getRawValue (pointer);
         if (value == null)
