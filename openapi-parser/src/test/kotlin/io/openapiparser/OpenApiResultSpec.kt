@@ -7,8 +7,12 @@ package io.openapiparser
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.booleans.shouldBeFalse
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.mockk
 import io.openapiparser.support.ApiBuilder
@@ -19,6 +23,7 @@ import io.openapiprocessor.jsonschema.schema.DocumentLoader
 import io.openapiprocessor.jsonschema.schema.DocumentStore
 import io.openapiprocessor.jsonschema.schema.SchemaStore
 import io.openapiprocessor.jsonschema.validator.Validator
+import io.openapiprocessor.snakeyaml.SnakeYamlConverter
 import java.net.URI
 import io.openapiparser.model.v30.OpenApi as OpenApi30
 import io.openapiparser.model.v31.OpenApi as OpenApi31
@@ -152,5 +157,141 @@ class OpenApiResultSpec: StringSpec({
 
         val valid = result.validate(validator, schemaStore)
         valid.shouldBe(true)
+    }
+
+    $$"should detect dangling OpenAPI $ref, 3.0" {
+        val store = SchemaStore(DocumentLoader(UriReader(), SnakeYamlConverter()))
+        store.registerDraft4()
+
+        val parser = ApiBuilder()
+            .withApi($$"""
+                openapi: 3.0.4
+                info:
+                  title: missing $ref,
+                  version: '1'
+                
+                paths:
+                  /foo:
+                    get:
+                      responses:
+                        '200':
+                          description: ok
+                          content:
+                            application/json:
+                              schema:
+                                $ref: '#/components/schemas/Missing'
+                
+                components:
+                  schemas:
+                    Bar:
+                      type: string
+            """.trimIndent())
+            .buildParser()
+
+        val result = parser.parse(URI("file:///openapi.yaml"))
+
+        val validator = Validator()
+        val valid = result.validate(validator, store)
+        valid.shouldBeFalse()
+
+        val errors = result.validationErrors
+        errors shouldHaveSize 1
+        val error = errors.first()
+
+        error.instanceLocation shouldBe $$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref"
+        error.keywordLocation shouldBe null
+        error.keywordLocationAbsolute shouldBe null
+        error.text shouldContain $$"missing $ref target"
+    }
+
+    $$"should detect dangling OpenAPI $ref, 3.1" {
+        val store = SchemaStore(DocumentLoader(UriReader(), SnakeYamlConverter()))
+        store.registerDraft202012()
+
+        val parser = ApiBuilder()
+            .withApi($$"""
+                openapi: 3.1.2
+                info:
+                  title: missing $ref,
+                  version: '1'
+                
+                paths:
+                  /foo:
+                    get:
+                      responses:
+                        '200':
+                          description: ok
+                          content:
+                            application/json:
+                              schema:
+                                $ref: '#/components/schemas/Missing'
+                
+                components:
+                  schemas:
+                    Other:
+                      type: string
+            
+            """.trimIndent())
+            .buildParser()
+
+        val result = parser.parse(URI("file:///openapi.yaml"))
+
+        val validator = Validator()
+        val valid = result.validate(validator, store)
+        valid.shouldBeFalse()
+
+        val errors = result.validationErrors
+        errors shouldHaveSize 1
+        val error = errors.first()
+
+        error.instanceLocation shouldBe $$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref"
+        error.keywordLocation shouldBe null
+        error.keywordLocationAbsolute shouldBe null
+        error.text shouldContain $$"missing $ref target"
+    }
+
+    $$"should detect dangling OpenAPI $ref, 3.2" {
+        val store = SchemaStore(DocumentLoader(UriReader(), SnakeYamlConverter()))
+        store.registerDraft202012()
+
+        val parser = ApiBuilder()
+            .withApi($$"""
+                openapi: 3.2.1
+                info:
+                  title: missing $ref,
+                  version: '1'
+                
+                paths:
+                  /foo:
+                    get:
+                      responses:
+                        '200':
+                          description: ok
+                          content:
+                            application/json:
+                              schema:
+                                $ref: '#/components/schemas/Missing'
+                
+                components:
+                  schemas:
+                    Bar: 
+                      type: string
+            """.trimIndent())
+            .buildParser()
+
+        val result = parser.parse(URI("file:///openapi.yaml"))
+
+        val validator = Validator()
+        val valid = result.validate(validator, store)
+        valid.shouldBeFalse()
+
+        val errors = result.validationErrors
+        errors shouldHaveSize 1
+        val error = errors.first()
+
+        error.instanceLocation shouldBe $$"/paths/~1foo/get/responses/200/content/application~1json/schema/$ref"
+        error.keywordLocation shouldBe null
+        error.keywordLocationAbsolute shouldBe null
+        error.text shouldContain $$"missing $ref target"
     }
 })

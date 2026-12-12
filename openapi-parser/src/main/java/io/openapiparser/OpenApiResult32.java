@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static io.openapiparser.OpenApiSchemas.OPENAPI_SCHEMA_32;
 import static io.openapiparser.OpenApiSchemas.OPENAPI_SCHEMA_32_ID;
@@ -59,7 +60,18 @@ public class OpenApiResult32 implements OpenApiResult {
 
     @Override
     public Map<String, @Nullable Object> bundle () {
-        return new OpenApiBundler (context, documents, root).bundle ();
+        var bundler = new OpenApiBundler (context, documents, root);
+        var bundle = bundler.bundle ();
+
+        validationErrors = bundler.getErrors()
+                .stream()
+                .map(error -> new ValidationError(
+                        error.getLocation().toString(),
+                        null,
+                        null,
+                        error.getMessage())).toList();
+
+        return bundle;
     }
 
     @Override
@@ -92,25 +104,26 @@ public class OpenApiResult32 implements OpenApiResult {
             OutputUnit output = converter.convert (result);
 
             if (output.isValid ()) {
-                validationErrors = List.of();
-                return true;
+                return validationErrors.isEmpty ();
             }
 
             Collection<OutputUnit> errors = nonNull(output.getErrors ());
-            validationErrors = errors
-                .stream ()
-                .map (e -> {
-                    return new ValidationError (
-                        e.getInstanceLocation (),
-                        e.getKeywordLocation (),
-                        e.getAbsoluteKeywordLocation (),
-                        nonNull(e.getError ())
-                    );
-                })
+            validationErrors = Stream.concat(
+                    validationErrors.stream(),
+                    errors.stream()
+                            .map(e -> {
+                                return new ValidationError(
+                                        e.getInstanceLocation(),
+                                        e.getKeywordLocation(),
+                                        e.getAbsoluteKeywordLocation(),
+                                        nonNull(e.getError())
+                                );
+                            }))
                 .collect (Collectors.toList ());
 
             return false;
         } catch (Exception ex) {
+            log.error ("validation failed", ex);
             return true;
         }
     }

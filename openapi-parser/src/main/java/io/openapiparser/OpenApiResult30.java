@@ -13,18 +13,23 @@ import io.openapiprocessor.jsonschema.schema.*;
 import io.openapiprocessor.jsonschema.validator.Validator;
 import io.openapiprocessor.jsonschema.validator.steps.ValidationStep;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static io.openapiparser.OpenApiSchemas.OPENAPI_SCHEMA_30;
 import static io.openapiparser.OpenApiSchemas.OPENAPI_SCHEMA_30_ID;
 import static io.openapiprocessor.jsonschema.support.Null.nonNull;
 
 public class OpenApiResult30 implements OpenApiResult {
+    private static final Logger log = LoggerFactory.getLogger (OpenApiResult30.class);
+
     private final Context context;
     private final Bucket root;
 
@@ -55,7 +60,18 @@ public class OpenApiResult30 implements OpenApiResult {
 
     @Override
     public Map<String, @Nullable Object> bundle () {
-        return new OpenApiBundler (context, documents, root).bundle ();
+        var bundler = new OpenApiBundler (context, documents, root);
+        var bundle = bundler.bundle ();
+
+        validationErrors = bundler.getErrors()
+                .stream()
+                .map(error -> new ValidationError(
+                        error.getLocation().toString(),
+                        null,
+                        null,
+                        error.getMessage())).toList();
+
+        return bundle;
     }
 
     @Override
@@ -87,21 +103,21 @@ public class OpenApiResult30 implements OpenApiResult {
             OutputUnit output = converter.convert (result);
 
             if (output.isValid ()) {
-                validationErrors = List.of();
-                return true;
+                return validationErrors.isEmpty ();
             }
 
             Collection<OutputUnit> errors = nonNull(output.getErrors ());
-            validationErrors = errors
-                .stream ()
-                .map (e -> {
-                    return new ValidationError (
-                        e.getInstanceLocation (),
-                        e.getKeywordLocation (),
-                        e.getAbsoluteKeywordLocation (),
-                        nonNull(e.getError ())
-                    );
-                })
+            validationErrors = Stream.concat(
+                    validationErrors.stream(),
+                    errors.stream()
+                            .map(e -> {
+                                return new ValidationError(
+                                        e.getInstanceLocation(),
+                                        e.getKeywordLocation(),
+                                        e.getAbsoluteKeywordLocation(),
+                                        nonNull(e.getError())
+                                );
+                            }))
                 .collect (Collectors.toList ());
 
             return false;
