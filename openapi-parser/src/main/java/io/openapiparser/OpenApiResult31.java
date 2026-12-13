@@ -127,8 +127,7 @@ public class OpenApiResult31 implements OpenApiResult {
 
             return false;
         } catch (Exception ex) {
-            log.error ("validation failed", ex);
-            return true;
+            throw new ValidationException (ex);
         }
     }
 }

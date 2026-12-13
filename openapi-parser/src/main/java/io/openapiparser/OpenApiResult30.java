@@ -126,7 +126,7 @@ public class OpenApiResult30 implements OpenApiResult {
 
             return false;
         } catch (Exception ex) {
-            return true;
+            throw new ValidationException (ex);
         }
     }
 }

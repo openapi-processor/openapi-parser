@@ -72,11 +72,12 @@ public interface OpenApiResult {
     Map<String, @Nullable Object> apply(OverlayResult overlay);
 
     /**
-     * run schema validation. Retrieve the collection of validation messages from
-     * {@link #getValidationErrors()}.
+     * run schema validation. Retrieve the collection of validation messages from {@link #getValidationErrors()}.
+     * Throws since 2027.1, previously it swallowed all exceptions.
      *
      * @param validator json schema validator
      * @param schemaStore json schema store
+     * @throws ValidationException wraps any thrown exception.
      * @return true if valid, else false.
      */
     boolean validate (Validator validator, SchemaStore schemaStore);
