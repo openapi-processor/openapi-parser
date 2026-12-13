@@ -134,7 +134,7 @@ class BucketSpec: StringSpec({
             mapOf("foo" to "bar")
         )
 
-        bucket.getRawValueValue(JsonPointer.from("/foo")) shouldBe "bar"
+        bucket.getRawValue(JsonPointer.from("/foo")).value shouldBe "bar"
     }
 
     "get object value by null pointer" {
@@ -144,7 +144,7 @@ class BucketSpec: StringSpec({
             mapOf("foo" to "bar")
         )
 
-        bucket.getRawValueValue(JsonPointer.from(null)) shouldBe bucket.rawValues
+        bucket.getRawValue(JsonPointer.from(null)).value shouldBe bucket.rawValues
     }
 
     "get root raw value" {
@@ -286,7 +286,7 @@ class BucketSpec: StringSpec({
             mapOf("foo" to listOf("bar"))
         )
 
-        bucket.getRawValueValue(JsonPointer.from("/foo/0")) shouldBe "bar"
+        bucket.getRawValue(JsonPointer.from("/foo/0")).value shouldBe "bar"
     }
 
     "throws if get array value by pointer index is null" {
@@ -307,7 +307,7 @@ class BucketSpec: StringSpec({
         )
 
         shouldThrow<ArrayIndexOutOfBoundsException> {
-            bucket.getRawValueValue(JsonPointer.from("/array/0"))
+            bucket.getRawValue(JsonPointer.from("/array/0")).value
         }
     }
 
@@ -316,7 +316,7 @@ class BucketSpec: StringSpec({
         val bucket = Bucket(
             scope, "/any", mapOf(
                 "definitions" to mapOf<String, Any>(
-                    "foo" to mapOf<String, Any>(
+                    "foo" to mapOf(
                         "id" to "fooId",
                         "definitions" to mapOf<String, Any>(
                             "bar" to mapOf<String, Any>(
@@ -339,7 +339,7 @@ class BucketSpec: StringSpec({
         val bucket = Bucket(
             scope, "/any", mapOf(
                 "definitions" to mapOf<String, Any>(
-                    "foo" to mapOf<String, Any>(
+                    "foo" to mapOf(
                         "id" to "fooId",
                         "definitions" to mapOf<String, Any>(
                             "bar" to mapOf<String, Any>(
