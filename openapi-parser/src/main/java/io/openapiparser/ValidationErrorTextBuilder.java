@@ -22,7 +22,9 @@ public class ValidationErrorTextBuilder {
 //        );
 
         String schemaLocation = error.getKeywordLocationAbsolute ();
-        schemaLocation = schemaLocation.substring (schemaLocation.indexOf ('#'));
+        if (!ValidationError.NULL.equals (schemaLocation)) {
+            schemaLocation = schemaLocation.substring (schemaLocation.indexOf ('#'));
+        }
 
         return String.format ("%s at instance %s (schema %s)",
             error.getText (),
