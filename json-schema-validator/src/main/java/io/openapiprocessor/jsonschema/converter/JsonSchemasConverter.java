@@ -22,10 +22,10 @@ import static io.openapiprocessor.jsonschema.support.Null.nonNull;
  * get a collection of {@link JsonSchema}s.
  */
 public class JsonSchemasConverter implements PropertyConverter<Collection<JsonSchema>> {
-    private final JsonSchemaContext parentContext;
+    private final JsonSchemaConverter schemaConverter;
 
     public JsonSchemasConverter (JsonSchemaContext parentContext) {
-        this.parentContext = parentContext;
+        this.schemaConverter = new JsonSchemaConverter (parentContext);
     }
 
     @Override
@@ -39,16 +39,9 @@ public class JsonSchemasConverter implements PropertyConverter<Collection<JsonSc
         int index = 0;
         Collection<JsonSchema> result = new ArrayList<> ();
         for (Object item : objects) {
-            result.add (create (name, item, getLocation(parentLocation, index++)));
+            String itemLocation = parentLocation.getJsonPointer (String.valueOf (index++));
+            result.add (nonNull (schemaConverter.convert (name, item, itemLocation)));
         }
         return Collections.unmodifiableCollection (result);
-    }
-
-    private JsonSchema create (String name, Object value, String location) {
-        return nonNull(new JsonSchemaConverter (parentContext).convert (name, value, location));
-    }
-
-    private String getLocation (JsonPointer parent, int index) {
-        return parent.getJsonPointer (String.valueOf (index));
     }
 }

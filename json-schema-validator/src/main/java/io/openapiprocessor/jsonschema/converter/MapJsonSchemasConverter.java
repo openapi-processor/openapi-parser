@@ -21,10 +21,10 @@ import static io.openapiprocessor.jsonschema.support.Null.nonNull;
  * get a map of {@link String} to {@link JsonSchema}.
  */
 public class MapJsonSchemasConverter implements PropertyConverter<Map<String, JsonSchema>> {
-    private final JsonSchemaContext parentContext;
+    private final JsonSchemaConverter schemaConverter;
 
     public MapJsonSchemasConverter (JsonSchemaContext parentContext) {
-        this.parentContext = parentContext;
+        this.schemaConverter = new JsonSchemaConverter (parentContext);
     }
 
     @Override
@@ -37,19 +37,10 @@ public class MapJsonSchemasConverter implements PropertyConverter<Map<String, Js
 
         Map<String, JsonSchema> result = new LinkedHashMap<> ();
         objects.forEach ((propKey, propValue) -> {
-            result.put (propKey, nonNull(
-                create (name, propValue, getLocation (parentLocation, propKey))
-            ));
+            String propLocation = parentLocation.getJsonPointer (propKey);
+            result.put (propKey, nonNull (schemaConverter.convert (name, propValue, propLocation)));
         });
 
         return Collections.unmodifiableMap (result);
-    }
-
-    private @Nullable JsonSchema create (String name, @Nullable Object value, String location) {
-        return new JsonSchemaConverter (parentContext).convert (name, value, location);
-    }
-
-    private String getLocation (JsonPointer parent, String property) {
-        return parent.getJsonPointer (property);
     }
 }

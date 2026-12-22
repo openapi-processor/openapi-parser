@@ -36,11 +36,12 @@ public class MapSetStringsOrEmptyConverter implements PropertyConverter<Map<Stri
             return responseType == ResponseType.EMPTY ? Map.of() : null;
 
         Map<String, @Nullable Object> values = Types.convertMap (location, value);
+        JsonPointer parentLocation = JsonPointer.from (location);
 
         Map<String, Set<String>> required = new LinkedHashMap<> ();
         values.forEach ((propName, propValue) -> {
             Collection<String> propValues = asStrings (
-                Types.convertCollection (getLocation (location, propName), propValue));
+                Types.convertCollection (parentLocation.getJsonPointer (propName), propValue));
 
             required.put (propName, unmodifiableSet (new LinkedHashSet<> (propValues)));
         });
@@ -51,9 +52,5 @@ public class MapSetStringsOrEmptyConverter implements PropertyConverter<Map<Stri
     @SuppressWarnings ("unchecked")
     private Collection<String> asStrings (Collection<?> values) {
         return (Collection<String>) values;
-    }
-
-    private String getLocation (String location, String property) {
-        return JsonPointer.from (location).getJsonPointer (property);
     }
 }

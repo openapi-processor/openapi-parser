@@ -23,10 +23,10 @@ import static io.openapiprocessor.jsonschema.support.Null.nonNull;
  * get a map of {@link String} to {@link JsonDependency}.
  */
 public class MapDependencyConverter implements PropertyConverter<Map<String, JsonDependency>> {
-    private final JsonSchemaContext parentContext;
+    private final JsonSchemaConverter schemaConverter;
 
     public MapDependencyConverter (JsonSchemaContext parentContext) {
-        this.parentContext = parentContext;
+        this.schemaConverter = new JsonSchemaConverter (parentContext);
     }
 
     @Override
@@ -42,9 +42,9 @@ public class MapDependencyConverter implements PropertyConverter<Map<String, Jso
         Map<String, JsonDependency> result = new LinkedHashMap<> ();
         objects.forEach ((propKey, propValue) -> {
             if (Types.isObject(propValue) || Types.isBoolean (propValue)) {
-                result.put (propKey, new JsonDependency (
-                    create (name, propValue, getLocation (parentLocation, propKey)))
-                );
+                String propLocation = parentLocation.getJsonPointer (propKey);
+                JsonSchema schema = nonNull (schemaConverter.convert (name, propValue, propLocation));
+                result.put (propKey, new JsonDependency (schema));
             } else if (Types.isArray (propValue)) {
                 Collection<@Nullable String> property = Types.asCol (propValue);
                 result.put (propKey, new JsonDependency (property));
@@ -52,13 +52,5 @@ public class MapDependencyConverter implements PropertyConverter<Map<String, Jso
         });
 
         return Collections.unmodifiableMap (result);
-    }
-
-    private JsonSchema create (String name, Object value, String location) {
-        return nonNull (new JsonSchemaConverter (parentContext).convert (name, value, location));
-    }
-
-    private String getLocation (JsonPointer parent, String property) {
-        return parent.getJsonPointer (property);
     }
 }
