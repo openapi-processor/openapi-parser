@@ -12,7 +12,6 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import static io.openapiprocessor.jsonschema.support.Null.requiresNonNull;
 import static io.openapiprocessor.jsonschema.support.Types.asBoolean;
