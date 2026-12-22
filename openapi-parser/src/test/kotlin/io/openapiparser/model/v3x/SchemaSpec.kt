@@ -5,6 +5,7 @@
 
 package io.openapiparser.model.v3x
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -13,6 +14,8 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.optional.shouldBeEmpty
+import io.kotest.matchers.optional.shouldBePresent
 import io.kotest.matchers.shouldBe
 import io.openapiparser.model.v30.schema as schema30
 import io.openapiparser.model.v31.schema as schema31
@@ -402,6 +405,64 @@ class SchemaSpec: StringSpec({
         schema30().xml.shouldBeNull()
         schema31().xml.shouldBeNull()
         schema32().xml.shouldBeNull()
+    }
+
+    $$"finds schema $ref object" {
+        val source = $$"""
+            $ref: '#/target'
+            target:
+              type: string
+        """
+
+        val s30 = schema30(source)
+        val s31 = schema31(source)
+        val s32 = schema32(source)
+
+        s30.findRefObject().shouldBePresent {
+            it.type shouldBe "string"
+        }
+        s31.findRefObject().shouldBePresent {
+            it.type shouldContainExactly listOf("string")
+        }
+        s32.findRefObject().shouldBePresent {
+            it.type shouldContainExactly listOf("string")
+        }
+    }
+
+    $$"find schema $ref object is empty if not a reference" {
+        schema30("type: string").findRefObject().shouldBeEmpty()
+        schema31("type: string").findRefObject().shouldBeEmpty()
+        schema32("type: string").findRefObject().shouldBeEmpty()
+    }
+
+    $$"find schema $ref object is empty if reference is missing" {
+        schema30($$"$ref: '#/unknown'").findRefObject().shouldBeEmpty()
+        schema31($$"$ref: '#/unknown'").findRefObject().shouldBeEmpty()
+        schema32($$"$ref: '#/unknown'").findRefObject().shouldBeEmpty()
+    }
+
+    $$"gets schema $ref object" {
+        val source = $$"""
+            $ref: '#/target'
+            target:
+              type: string
+        """
+
+        schema30(source).refObject.type shouldBe "string"
+        schema31(source).refObject.type shouldContainExactly listOf("string")
+        schema32(source).refObject.type shouldContainExactly listOf("string")
+    }
+
+    $$"gets schema $ref object throws if not a reference" {
+        shouldThrow<RuntimeException> { schema30("type: string").refObject }
+        shouldThrow<RuntimeException> { schema31("type: string").refObject }
+        shouldThrow<RuntimeException> { schema32("type: string").refObject }
+    }
+
+    $$"gets schema $ref object throws if reference is missing" {
+        shouldThrow<RuntimeException> { schema30($$"$ref: '#/unknown'").refObject }
+        shouldThrow<RuntimeException> { schema31($$"$ref: '#/unknown'").refObject }
+        shouldThrow<RuntimeException> { schema32($$"$ref: '#/unknown'").refObject }
     }
 
     include(testExtensions("schema 30", ::schema30) { it.extensions })

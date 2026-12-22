@@ -189,7 +189,6 @@ public class Properties {
 
     /* ref */
 
-    // todo getRefObjectOrNull ??
     protected <T> @Nullable T getRefObject (Class<T> clazz) {
         final Bucket ref = context.getRefObjectOrNull (bucket);
         if (ref == null)
@@ -201,6 +200,14 @@ public class Properties {
     protected <T> T getRefObjectOrThrow (Class<T> clazz) {
         final Bucket refObjectOrThrow = context.getRefObjectOrThrow (bucket);
         return new Factory<>(context, clazz).create (refObjectOrThrow);
+    }
+
+    protected <T> Optional<T> findRefObject (Class<T> clazz) {
+        final Bucket ref = context.getRefObjectOrNull (bucket);
+        if (ref == null)
+            return Optional.empty();
+
+        return Optional.ofNullable (new Factory<>(context, clazz).create (ref));
     }
 
     /* helper */

@@ -38,9 +38,13 @@ public class Context {
     }
 
     public @Nullable Bucket getRefObjectOrNull (Bucket bucket) {
+        final URI ref = getRef (bucket);
+        if (ref == null)
+            return null;
+
         JsonSchemaContext ctx = new JsonSchemaContext (bucket.getScope (), references);
-        Reference reference = ctx.getReference (nonNull (getRef (bucket)));
-        return Bucket.createBucket(reference.getValueScope (), reference.getValue (), reference.getPointer ()); // todo value is nullable ?
+        Reference reference = ctx.getReference (ref);
+        return Bucket.createBucket(reference.getValueScope (), reference.getValue (), reference.getPointer ());
     }
 
     public @Nullable URI getRef (Bucket bucket) {

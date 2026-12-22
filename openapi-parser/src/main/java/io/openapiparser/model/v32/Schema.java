@@ -41,8 +41,25 @@ public class Schema extends Properties implements Reference, Extensions {
         return getStringOrThrow (REF);
     }
 
+    /**
+     * Resolves the {@link #getRef()} reference and returns the referenced {@link Schema} object. Throws if
+     * {@link #isRef()} is false or if the reference cannot be resolved.
+     *
+     * @return referenced {@link Schema} object
+     * @throws RuntimeException if {@link #isRef()} is false or if the reference cannot be resolved
+     * @see #findRefObject()
+     */
     public Schema getRefObject () {
         return getRefObjectOrThrow (Schema.class);
+    }
+
+    /**
+     * Resolves the {@link #getRef()} reference and returns the referenced {@link Schema} object, if present.
+     *
+     * @return referenced {@link Schema} object, or empty if not a reference or unresolvable
+     */
+    public Optional<Schema> findRefObject() {
+        return findRefObject (Schema.class);
     }
 
     @Override
