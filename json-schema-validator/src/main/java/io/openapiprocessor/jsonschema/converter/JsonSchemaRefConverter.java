@@ -15,6 +15,7 @@ import java.util.Map;
  * converts the property {@code value} to a {@link JsonSchema}. the {@code refContext} is the final
  * context.
  */
+@Deprecated // use JsonSchemaConverter()
 public class JsonSchemaRefConverter implements PropertyConverter<JsonSchema> {
     private final JsonSchemaContext refContext;
 
