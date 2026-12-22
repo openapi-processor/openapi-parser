@@ -16,7 +16,6 @@ import java.util.*;
 
 import static io.openapiprocessor.jsonschema.schema.Keywords.*;
 import static io.openapiprocessor.jsonschema.support.Types.asColNonNull;
-import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableCollection;
 
 public class JsonSchemaObject implements JsonSchema {
@@ -100,7 +99,7 @@ public class JsonSchemaObject implements JsonSchema {
         Reference reference = context.getReference (Null.nonNull(getRef()));
         JsonSchemaContext refContext = context.withScope (reference.getValueScope ());
 
-        JsonSchema schema = new JsonSchemaRefConverter (refContext)
+        JsonSchema schema = JsonSchemaConverter.forRef (refContext)
             .convert (REF, reference.getValue (), reference.getPointer ());
         if (schema == null)
             throw new NoValueException (getLocation ().append (REF));
@@ -116,7 +115,7 @@ public class JsonSchemaObject implements JsonSchema {
             // no ref in registry with scope
             Reference reference = context.getReference (Null.nonNull (getDynamicRef ()));
             JsonSchemaContext refContext = context.withScope (reference.getValueScope ());
-            JsonSchema schema = new JsonSchemaRefConverter (refContext)
+            JsonSchema schema = JsonSchemaConverter.forRef (refContext)
                 .convert (DYNAMIC_REF, reference.getValue (), reference.getPointer ());
 
             if (schema == null)
@@ -131,7 +130,7 @@ public class JsonSchemaObject implements JsonSchema {
             Reference reference = context.getDynamicReference (dynamicRef, dynamicScope);
 
             JsonSchemaContext refContext = context.withScope (reference.getValueScope ());
-            JsonSchema schema = new JsonSchemaRefConverter (refContext)
+            JsonSchema schema = JsonSchemaConverter.forRef (refContext)
                 .convert (DYNAMIC_REF, reference.getValue (), reference.getPointer ());
 
             if (schema == null)
