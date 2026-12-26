@@ -91,7 +91,7 @@ jobs:
 
     - name: run tests
       run: |
-        ./gradlew check --warning-mode all
+        ./gradlew check --stacktrace --warning-mode all 
 
     - name: archive test results
       uses: actions/upload-artifact@v7
@@ -179,7 +179,7 @@ jobs:
 
     - name: run tests
       run: |
-        ./gradlew check --warning-mode all -Dorg.gradle.configuration-cache.read-only=true
+        ./gradlew check --stacktrace --warning-mode all -Dorg.gradle.configuration-cache.read-only=true
 
     - name: run sonar validator
       env:
