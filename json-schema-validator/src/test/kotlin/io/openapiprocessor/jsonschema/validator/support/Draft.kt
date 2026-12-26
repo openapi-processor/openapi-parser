@@ -71,8 +71,11 @@ fun draftSpec(
     fun createStore(loader: DocumentLoader): SchemaStore {
         val store = SchemaStore(loader)
 
-        when (settings.version) {
-            SchemaVersion.Draft202012 -> store.registerDraft202012()
+        when (settings.version!!) {
+            SchemaVersion.Draft202012 -> {
+                store.registerDraft201909()
+                store.registerDraft202012()
+            }
             SchemaVersion.Draft201909 -> {
                 store.registerDraft7()
                 store.registerDraft201909()
