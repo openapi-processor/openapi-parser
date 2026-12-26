@@ -93,6 +93,7 @@ public class ParserSampleTest {
 
         // create a JSON schema validator.
         SchemaStore store = new SchemaStore(loader);
+        store.registerDraft7();
         Validator validator = new Validator(new ValidatorSettings());
 
         // parse the OpenAPI document.
@@ -148,6 +149,7 @@ public class ParserSampleTest {
 
         // create JSON schema validator.
         SchemaStore store = new SchemaStore(loader);
+        store.registerDraft202012();
         Validator validator = new Validator(new ValidatorSettings());
 
         // parse & validate the OpenAPI document.
