@@ -43,7 +43,7 @@ public class SetupExampleTest {
             // download the schema and meta schema from the given uri.
             URI schemaUri = createUri ("https://openapiprocessor.io/schemas/mapping/mapping-v15.json");
             SchemaStore store = new SchemaStore (loader);
-            //store.registerDraft7();
+            store.registerDraft7();
             store.register(schemaUri);
 
             // get the json schema object
