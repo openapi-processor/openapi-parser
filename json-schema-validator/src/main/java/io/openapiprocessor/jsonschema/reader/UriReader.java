@@ -51,7 +51,12 @@ public class UriReader implements Reader {
         HttpRequest request = buildHttpRequest(uri);
 
         try {
-            return client.send(request, HttpResponse.BodyHandlers.ofInputStream()).body();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            int status = response.statusCode();
+            if (status != 200) {
+                throw new IOException(String.format("failed to download %s -> status code %d", uri, status));
+            }
+            return response.body();
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
