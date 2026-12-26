@@ -23,7 +23,7 @@ jsonpath = "com.jayway.jsonpath:json-path:3.0.0"
 
 checkerq = { module = "org.checkerframework:checker-qual", version.ref="checker" }
 
-kotest-bom = "io.kotest:kotest-bom:6.2.7"
+kotest-bom = "io.kotest:kotest-bom:6.3.0"
 kotest-runner = { module = "io.kotest:kotest-runner-junit5" }
 kotest-table = { module = "io.kotest:kotest-assertions-table" }
 mockk = "io.mockk:mockk:1.14.13"
