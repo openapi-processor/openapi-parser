@@ -20,7 +20,7 @@ public interface PropertyConverter<T> {
      *
      * @param name  property name
      * @param value property value
-     * @param location property location, json pointer
+     * @param location property location, JSON pointer
      * @return T converted value
      */
     @Nullable T convert (String name, @Nullable Object value, String location);
