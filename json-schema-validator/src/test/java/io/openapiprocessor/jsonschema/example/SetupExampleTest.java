@@ -1,7 +1,7 @@
 package io.openapiprocessor.jsonschema.example;
 
 import io.openapiprocessor.interfaces.Converter;
-import io.openapiprocessor.jackson.JacksonConverter;
+import io.openapiprocessor.jackson3.JacksonConverter;
 import io.openapiprocessor.jsonschema.ouput.OutputConverter;
 import io.openapiprocessor.jsonschema.ouput.OutputUnit;
 import io.openapiprocessor.jsonschema.reader.UriReader;

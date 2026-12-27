@@ -5,22 +5,21 @@
 
 package io.openapiprocessor.jsonschema.validator.support
 
-import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.module.kotlin.KotlinModule
+import com.fasterxml.jackson.annotation.JsonInclude.Include
 import io.kotest.core.spec.style.freeSpec
 import io.kotest.matchers.shouldBe
-import io.openapiprocessor.jackson.JacksonConverter
+import io.openapiprocessor.jackson3.JacksonConverter
 import io.openapiprocessor.jsonschema.ouput.OutputConverter
 import io.openapiprocessor.jsonschema.schema.*
 import io.openapiprocessor.jsonschema.support.Uris.createUri
 import io.openapiprocessor.jsonschema.validator.Validator
 import io.openapiprocessor.jsonschema.validator.ValidatorSettings
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jsonMapper
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
-
 
 /**
  * creates test cases from a JSON-Schema-Test-Suite draft folder.
@@ -32,8 +31,7 @@ fun draftSpec(
     settings: ValidatorSettings = ValidatorSettings(),
     extras: List<Any> = emptyList()) = freeSpec {
 
-    val json = ObjectMapper()
-    json.registerModule(KotlinModule.Builder().build())
+    val json = jacksonObjectMapper()
 
 //    val draftStream = Validator::class.java.getResourceAsStream(draftPath)
     val draft = Validator::class.java.getResource(draftPath)
@@ -159,9 +157,12 @@ fun draftSpec(
                             val converter = OutputConverter(Output.VERBOSE)
                             val output = converter.convert(step)
 
-                            val mapper = ObjectMapper()
-                            mapper.enable(SerializationFeature.INDENT_OUTPUT)
-                            mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
+                            val mapper = jsonMapper {
+                                enable(SerializationFeature.INDENT_OUTPUT)
+                                changeDefaultPropertyInclusion { incl ->
+                                    incl.withValueInclusion(Include.NON_NULL)
+                                }
+                            }
                             println(mapper.writeValueAsString(output))
 
                             // check valid

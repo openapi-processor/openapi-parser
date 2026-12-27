@@ -11,7 +11,7 @@ import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import io.openapiprocessor.jsonschema.support.Types.asMap
-import io.openapiprocessor.jackson.JacksonConverter
+import io.openapiprocessor.jackson3.JacksonConverter
 import io.openapiprocessor.jsonschema.schema.Bucket.createBucket
 import io.openapiprocessor.jsonschema.schema.Scope.empty
 import java.net.URI
