@@ -15,6 +15,10 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.OffsetTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.ResolverStyle;
+import java.time.format.SignStyle;
+import java.time.temporal.ChronoField;
 
 import static io.openapiprocessor.jsonschema.support.Null.nonNull;
 
@@ -22,6 +26,30 @@ import static io.openapiprocessor.jsonschema.support.Null.nonNull;
  * validates format: date-time, date, time (except leap seconds). Since Draft 4.
  */
 public class DateTime {
+    static final DateTimeFormatter STRICT_ISO_DATE_TIME;
+
+    static {
+        // limit number of year digits (rfc3339) of ISO_DATE_TIME
+        STRICT_ISO_DATE_TIME = new DateTimeFormatterBuilder()
+                .appendValue(ChronoField.YEAR, 4, 4, SignStyle.EXCEEDS_PAD)
+                .appendLiteral('-')
+                .appendValue(ChronoField.MONTH_OF_YEAR, 2)
+                .appendLiteral('-')
+                .appendValue(ChronoField.DAY_OF_MONTH, 2)
+                .parseCaseInsensitive()
+                .appendLiteral('T')
+                .append(DateTimeFormatter.ISO_LOCAL_TIME)
+                .optionalStart()
+                .appendOffsetId()
+                .optionalStart()
+                .appendLiteral('[')
+                .parseCaseSensitive()
+                .appendZoneRegionId()
+                .appendLiteral(']')
+                .toFormatter()
+                .withResolverStyle(ResolverStyle.STRICT);
+    }
+
     private final ValidatorSettings settings;
 
     public DateTime (ValidatorSettings settings) {
@@ -85,7 +113,7 @@ public class DateTime {
     private static class DateTimeParser implements Parser<OffsetDateTime> {
         @Override
         public OffsetDateTime parse (String value) {
-            return DateTimeFormatter.ISO_DATE_TIME.parse (value, OffsetDateTime::from);
+            return STRICT_ISO_DATE_TIME.parse (value, OffsetDateTime::from);
         }
     }
 
