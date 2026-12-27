@@ -25,7 +25,7 @@ public class Hostname {
 
     public void validate (JsonSchema schema, JsonInstance instance, ValidationStep parentStep) {
         Format format = Format.of (schema.getFormat ());
-        if (format == null || !supportsFormat(format))
+        if (!supportsFormat(format))
             return;
 
         HostnameStep step = new HostnameStep (schema, instance);
@@ -78,11 +78,7 @@ public class Hostname {
             }
         }
 
-        if(ip.isEmpty()) {
-            return false;
-        }
-
-        return true;
+        return !hostname.isEmpty();
     }
 
     private boolean isValidChar (int c) {
