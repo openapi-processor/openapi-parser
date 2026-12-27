@@ -25,7 +25,7 @@ public class Uuid {
 
     public void validate (JsonSchema schema, JsonInstance instance, ValidationStep parentStep) {
         Format format = Format.of (schema.getFormat ());
-        if (format == null || !supportsFormat(format))
+        if (!supportsFormat(format))
             return;
 
         UuidStep step = new UuidStep (schema, instance);
@@ -63,13 +63,55 @@ public class Uuid {
     @SuppressWarnings ("ResultOfMethodCallIgnored")
     private boolean isUuid (String uuid) {
         try {
-            UUID.fromString (uuid);
+            if(!hasValidFormat(uuid)) {
+                return false;
+            }
 
-            // UUID doesn't check min size
-            return uuid.length () == 36;
+            UUID.fromString (uuid);
+            return true;
 
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+
+    // additional format check, UUID does not check size and dash position
+    static boolean hasValidFormat(String uuid) {
+        if (uuid == null || uuid.length() != 36) {
+            return false;
+        }
+
+        if (hasValidDashes(uuid)) {
+            return false;
+        }
+        for (int i = 0; i < 36; i++) {
+            if (isDashIndex(i)) {
+                continue;
+            }
+            if (!isHexChar(uuid.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isHexChar(char c) {
+        return (c >= '0' && c <= '9')
+            || (c >= 'a' && c <= 'f')
+            || (c >= 'A' && c <= 'F');
+    }
+
+    private static boolean isDashIndex(int index) {
+        return index == 8
+            || index == 13
+            || index == 18
+            || index == 23;
+    }
+
+    private static boolean hasValidDashes(String uuid) {
+        return uuid.charAt(8) != '-'
+            || uuid.charAt(13) != '-'
+            || uuid.charAt(18) != '-'
+            || uuid.charAt(23) != '-';
     }
 }
