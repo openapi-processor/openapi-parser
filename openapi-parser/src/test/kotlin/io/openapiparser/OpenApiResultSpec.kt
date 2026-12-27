@@ -15,7 +15,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.mockk
 import io.openapiparser.support.ApiBuilder
-import io.openapiprocessor.jackson.JacksonConverter
+import io.openapiprocessor.jackson3.JacksonConverter
 import io.openapiprocessor.jsonschema.reader.UriReader
 import io.openapiprocessor.jsonschema.schema.Bucket
 import io.openapiprocessor.jsonschema.schema.DocumentLoader

@@ -8,7 +8,7 @@ package io.openapiparser
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.openapiparser.model.v31.OpenApi
-import io.openapiprocessor.jackson.JacksonYamlWriter
+import io.openapiprocessor.jackson3.JacksonYamlWriter
 import io.openapiprocessor.jsonschema.reader.UriReader
 import io.openapiprocessor.jsonschema.schema.DocumentLoader
 import io.openapiprocessor.jsonschema.schema.DocumentStore
@@ -42,7 +42,7 @@ class BundleSpec : StringSpec({
     "bundle & save example" {
         // val loader = DocumentLoader(UriReader(), SnakeYamlConverter())
 
-        // parse a multi file OpeAPI document (from resources)
+        // parse a multi file OpenAPI document (from resources)
         val originalDocs = DocumentStore()
         val originalParser = OpenApiParser(originalDocs, loader)
         val originalResult = originalParser.parse("/bundle-ref-nested/openapi31.yaml")

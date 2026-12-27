@@ -12,13 +12,13 @@ dependencies {
     compileOnly(libs.jsonpath)
     implementation(libs.slf4j)
 
-    testImplementation(project(":io-jackson"))
+    testImplementation(project(":io-jackson3"))
     testImplementation(project(":io-snakeyaml"))
     testImplementation(project(":memory-protocol"))
-    testImplementation(platform(libs.jackson.bom))
-    testImplementation(libs.jackson.databind)
-    testImplementation(libs.jackson.yaml)
-    testImplementation(libs.jackson.kotlin)
+    testImplementation(platform(libs.jackson3.bom))
+    testImplementation(libs.jackson3.databind)
+    testImplementation(libs.jackson3.yaml)
+    testImplementation(libs.jackson3.kotlin)
     testImplementation(libs.jsonpath)
     testImplementation(libs.logback)
 }
@@ -35,7 +35,7 @@ publishing {
 }
 
 modernizer {
-    javaVersion = "11"
+    javaVersion = "17"
     includeTestClasses = true
 
     ignoreClassNamePatterns = setOf(

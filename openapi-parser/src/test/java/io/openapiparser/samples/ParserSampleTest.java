@@ -9,7 +9,7 @@ import io.openapiparser.*;
 import io.openapiprocessor.interfaces.Converter;
 import io.openapiprocessor.interfaces.Reader;
 import io.openapiprocessor.interfaces.Writer;
-import io.openapiprocessor.jackson.JacksonJsonWriter;
+import io.openapiprocessor.jackson3.JacksonJsonWriter;
 import io.openapiprocessor.jsonschema.reader.UriReader;
 import io.openapiprocessor.jsonschema.schema.DocumentLoader;
 import io.openapiprocessor.jsonschema.schema.DocumentStore;
