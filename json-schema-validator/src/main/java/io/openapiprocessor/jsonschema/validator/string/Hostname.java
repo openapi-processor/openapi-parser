@@ -58,13 +58,17 @@ public class Hostname {
         return nonNull (instance.asString ());
     }
 
-    private boolean isValid(String ip) {
-        String[] labels = ip.split ("\\.");
+    private boolean isValid(String hostname) {
+        String[] labels = hostname.split ("\\.", -1);
         if (labels.length == 0) {
             return false;
         }
 
         for (String value : labels) {
+            if (value.isEmpty()) {
+                return false;
+            }
+
             if (!value.codePoints ().allMatch (this::isValidChar)) {
                 return false;
             }
