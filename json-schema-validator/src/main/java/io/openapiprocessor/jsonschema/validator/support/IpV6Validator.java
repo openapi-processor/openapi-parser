@@ -93,6 +93,10 @@ public class IpV6Validator {
             cntZeros = 8 - parts.stream ()
                 .filter (p -> !p.isEmpty ())
                 .count ();
+
+            if (cntZeros <= 0) {
+                return List.of();
+            }
         }
 
         boolean addedZeros = false;
