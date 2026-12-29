@@ -6,7 +6,7 @@
 package io.openapiprocessor.jsonschema.validator.support;
 
 /**
- * Validate ip v4 address in "dotted-quad" notation.
+ * Validate IPv4 address in "dotted-quad" notation.
  * Based on <a href="https://datatracker.ietf.org/doc/html/rfc2673">rfc2673</a>
  */
 public class IpV4Validator {
@@ -22,14 +22,12 @@ public class IpV4Validator {
             return false;
         }
 
-        String[] bytes = ip.split ("\\.");
+        String[] bytes = ip.split ("\\.", -1);
         if (bytes.length != 4) {
             return false;
         }
 
-        for (int i = 0; i < bytes.length; i++) {
-            String value = bytes[i];
-
+        for (String value : bytes) {
             // only ascii characters
             if (!value.codePoints().allMatch(c -> c < 128)) {
                 return false;
@@ -40,12 +38,13 @@ public class IpV4Validator {
                 return false;
             }
 
-            ValidInt bInt = ValidInt.parse (value);
-            if (i == 0 && !bInt.isInRange (1, 255)) {
+            // no plus sign
+            if (value.length () > 1 && value.startsWith ("+")) {
                 return false;
             }
 
-            if (i > 0 && !bInt.isInRange (0, 255)) {
+            ValidInt bInt = ValidInt.parse (value);
+            if (!bInt.isInRange (0, 255)) {
                 return false;
             }
         }
