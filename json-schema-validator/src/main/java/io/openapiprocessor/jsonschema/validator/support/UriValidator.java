@@ -29,11 +29,11 @@ public class UriValidator {
         }
 
         private boolean isRelative () {
-            return scheme.length () == 0;
+            return scheme.isEmpty();
         }
 
         public boolean hasAuthority () {
-            return authority.length () > 0;
+            return !authority.isEmpty();
         }
     }
 
@@ -78,7 +78,7 @@ public class UriValidator {
     }
 
     private void checkScheme(String scheme) {
-        if (scheme == null || scheme.length () == 0) {
+        if (scheme == null || scheme.isEmpty()) {
             throw new ValidatorException ();
         }
 
@@ -102,7 +102,7 @@ public class UriValidator {
 
     private void checkAuthority (String authority) {
         // may be empty
-        if (authority == null || authority.length () == 0)
+        if (authority == null || authority.isEmpty())
             return;
 
         String content = authority.substring (2);
@@ -282,19 +282,19 @@ public class UriValidator {
         int componentEnd = findScheme (componentStart);
 
         String scheme = extractComponent (componentStart, componentEnd);
-        if (scheme.length () != 0) {
+        if (!scheme.isEmpty()) {
             componentStart = componentEnd + 1 /* ':' separator */;
         }
 
         componentEnd = findAuthority (componentStart);
         String authority = extractComponent (componentStart, componentEnd);
-        if (authority.length () != 0) {
+        if (!authority.isEmpty()) {
             componentStart = componentEnd;
         }
 
         componentEnd = findPath (componentStart);
         String path = extractComponent (componentStart, componentEnd);
-        if (path.length () != 0) {
+        if (!path.isEmpty()) {
             componentStart = componentEnd;
         }
 
@@ -304,7 +304,7 @@ public class UriValidator {
         }
 
         String query = extractComponent (componentStart, componentEnd);
-        if (query.length () != 0) {
+        if (!query.isEmpty()) {
             componentStart = componentEnd;
         }
 
@@ -331,7 +331,7 @@ public class UriValidator {
                 break;
             }
 
-            if (schemeStopOn.indexOf (c) >= 0) {
+            if (schemeStopOn.indexOf(c) == 0) {
                 pos = i;
                 break;
             }
@@ -408,7 +408,7 @@ public class UriValidator {
         for (int i = pos; i < length; i++) {
             char c = source.charAt (i);
 
-            if (pathStopOn.indexOf (c) >= 0) {
+            if (pathStopOn.indexOf(c) == 0) {
                 break;
             }
 
