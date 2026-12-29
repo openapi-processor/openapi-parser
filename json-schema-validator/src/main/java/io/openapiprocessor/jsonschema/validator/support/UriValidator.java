@@ -120,8 +120,8 @@ public class UriValidator {
         int portSeparator = content.lastIndexOf (COLON);
         boolean hasPort = portSeparator > hostSeparator && portSeparator > bracketClose;
         if (hasPort) {
-            String port = content.substring (portSeparator);
-            // todo check port
+            String port = content.substring (portSeparator + 1);
+            checkPort (port);
             hostEnd = portSeparator;
         }
 
@@ -257,6 +257,16 @@ public class UriValidator {
             && source.lastIndexOf (CLOSE_BRACKET) == source.length () - 1;
     }
 
+    private void checkPort (String port) {
+        boolean allDigits = port
+            .codePoints ()
+            .allMatch (this::isNumber);
+
+        if (!allDigits) {
+            throw new ValidatorException ();
+        }
+    }
+
     private void checkUserInfo (String userInfo) {
         for (int i = 0; i < userInfo.length (); i++) {
             int c = userInfo.codePointAt (i);
@@ -345,11 +355,7 @@ public class UriValidator {
         int pos = start;
         int length = source.length ();
 
-        if (pos >= length) {
-            return pos;
-        }
-
-        if (length <= 3 /* //+ */) {
+        if (pos + 2 > length) {
             return pos;
         }
 

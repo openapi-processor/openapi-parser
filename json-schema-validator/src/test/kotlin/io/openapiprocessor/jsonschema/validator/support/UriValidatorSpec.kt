@@ -33,9 +33,12 @@ class UriValidatorSpec : StringSpec({
         row("any://user@any", "authority may contain userinfo", true),
         row("any://-.~_!$&'()*+,;=:%40:80%2f::::::@example.com", "authority userinfo allows special chars", true),
         row("any://any:123", "authority may contain port", true),
+        row("any://any:", "authority may contain empty port", true),
+        row("any://any:abc", "authority port must be numeric", false),
         row("any://user@any:123", "authority may contain userinfo & port", true),
         row("any://[2001:db8::7]", "authority with ipv6", true),
         row("any://[2001:db8::7]:123", "authority with ipv6 & port", true),
+        row("any://[2001:db8::7]:abc", "authority with ipv6 & non-numeric port", false),
         row("any://1.2.3.4", "authority with ipv4", true),
         row("any://1.2.3.4:123", "authority with ipv4 & port", true),
 
@@ -52,7 +55,9 @@ class UriValidatorSpec : StringSpec({
         // scheme
         row("//foo.bar", "protocol relative with empty path", true),
         row("//foo.bar/", "protocol relative starts with / path", true),
-        row("//", "no authority should not start with //", false),
+        row("//example.com:abc/p", "non-numeric port in network-path reference", false),
+        row("//example.com:/p", "empty port in network-path reference", true),
+        row("//", "network-path reference with empty authority", true),
         row("", "absolute empty", true),
         row("/", "absolute empty", true),
         row("/a", "absolute unreserved", true),
