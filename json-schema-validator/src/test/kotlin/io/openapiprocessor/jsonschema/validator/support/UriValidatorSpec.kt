@@ -42,6 +42,18 @@ class UriValidatorSpec : StringSpec({
         row("any://1.2.3.4", "authority with ipv4", true),
         row("any://1.2.3.4:123", "authority with ipv4 & port", true),
 
+        // percent-encoding
+        row("http://example.com/%6G", "invalid percent-encoding with non-hex digits", false),
+        row("http://example.com/%G6", "invalid percent-encoding with non-hex first digit", false),
+        row("http://example.com/%+1", "invalid percent-encoding with plus sign", false),
+        row("http://example.com/%-1", "invalid percent-encoding with minus sign", false),
+        row("http://example.com/%20", "valid percent-encoding in path", true),
+        row("http://example.com/%2f", "valid lowercase percent-encoding in path", true),
+        row("http://example.com/%2", "incomplete percent-encoding in path", false),
+        row("http://ex%6Gample.com", "invalid percent-encoding in host", false),
+        row("http://user%6G@example.com", "invalid percent-encoding in userinfo", false),
+        row("http://example.com/#%6G", "invalid percent-encoding in fragment", false),
+
     ) { uri, description, valid  ->
         "<$uri> - $description" {
             if (valid)

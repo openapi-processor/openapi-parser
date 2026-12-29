@@ -142,12 +142,9 @@ public class UriValidator {
         for (int i = 0; i < host.length (); i++) {
             int c = host.codePointAt (i);
 
-            if (c == PERCENT && host.length () > i + 2) {
-                String encoded = host.substring (i + 1, i + 2);
-                ValidInt validInt = ValidInt.parseHex (encoded);
-                if (!validInt.isValid ()) {
-                    throw new ValidatorException ();
-                }
+            if (c == PERCENT) {
+                checkPercentEncoded (host, i);
+                i += 2;
             } else {
                 boolean valid = isUnreserved (c)
                     || isSubDelim (c);
@@ -181,12 +178,9 @@ public class UriValidator {
             for (int i = 0; i < segment.length (); i++) {
                 int c = segment.codePointAt (i);
 
-                if (c == PERCENT && segment.length () > i + 2) {
-                    String encoded = segment.substring (i + 1, i + 2);
-                    ValidInt validInt = ValidInt.parseHex (encoded);
-                    if (!validInt.isValid ()) {
-                        throw new ValidatorException ();
-                    }
+                if (c == PERCENT) {
+                    checkPercentEncoded (segment, i);
+                    i += 2;
                 } else {
                     boolean valid = isUnreserved (c)
                         || isSubDelim (c)
@@ -209,12 +203,9 @@ public class UriValidator {
         for (int i = 0; i < fragment.length (); i++) {
             int c = fragment.codePointAt (i);
 
-            if (c == PERCENT && fragment.length () > i + 2) {
-                String encoded = fragment.substring (i + 1, i + 2);
-                ValidInt validInt = ValidInt.parseHex (encoded);
-                if (!validInt.isValid ()) {
-                    throw new ValidatorException ();
-                }
+            if (c == PERCENT) {
+                checkPercentEncoded (fragment, i);
+                i += 2;
             } else {
                 boolean valid = isUnreserved (c)
                     || isSubDelim (c)
@@ -271,12 +262,9 @@ public class UriValidator {
         for (int i = 0; i < userInfo.length (); i++) {
             int c = userInfo.codePointAt (i);
 
-            if (c == PERCENT && userInfo.length () > i + 2) {
-                String encoded = userInfo.substring (i + 1, i + 2);
-                ValidInt validInt = ValidInt.parseHex (encoded);
-                if (!validInt.isValid ()) {
-                    throw new ValidatorException ();
-                }
+            if (c == PERCENT) {
+                checkPercentEncoded (userInfo, i);
+                i += 2;
             } else {
                 boolean valid = isUnreserved (c)
                     || isSubDelim (c)
@@ -482,6 +470,22 @@ public class UriValidator {
             || c == PLUS
             || c == HYPHEN
             || c == DOT;
+    }
+
+    private void checkPercentEncoded (String value, int index) {
+        if (value.length () <= index + 2) {
+            throw new ValidatorException ();
+        }
+
+        if (!isHexDigit (value.codePointAt (index + 1)) || !isHexDigit (value.codePointAt (index + 2))) {
+            throw new ValidatorException ();
+        }
+    }
+
+    private boolean isHexDigit (int c) {
+        return isNumber (c)
+            || (c >= 0x41 && c <= 0x46)
+            || (c >= 0x61 && c <= 0x66);
     }
 
     private boolean isNumber (int c) {
