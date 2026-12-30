@@ -51,6 +51,18 @@ val draft202012Extras = listOf(
     // optional/ecmascript-regex.json, too many fails to list them
     Exclude("ecmascript-regex.json"),
 
+    // optional/pattern.json
+    // JDK doesn't support ECMA-262 / Unicode property names
+    Exclude("ASCII letters match"),
+    Exclude("Non-ASCII letters match"),
+    Exclude("Digits do not match"),
+
+    // optional/patternProperties.json
+    // JDK doesn't support ECMA-262 / Unicode property names
+    Exclude("Unicode letter property name matches"),
+    Exclude("Unicode letter property name matches but value type is incorrect"),
+    Exclude("Non-letter property name does not match pattern"),
+
     Settings("invalid email string is only an annotation by default", disableFormat()),
     Settings("invalid regex string is only an annotation by default", disableFormat()),
     Settings("invalid ipv4 string is only an annotation by default", disableFormat()),
