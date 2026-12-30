@@ -26,7 +26,7 @@ public class IpV4 {
 
     public void validate (JsonSchema schema, JsonInstance instance, ValidationStep parentStep) {
         Format format = Format.of (schema.getFormat ());
-        if (format == null || !supportsFormat(format))
+        if (!supportsFormat(format))
             return;
 
         IpV4Step step = new IpV4Step (schema, instance);

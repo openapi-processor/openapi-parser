@@ -26,7 +26,7 @@ public class UriReference {
 
     public void validate (JsonSchema schema, JsonInstance instance, ValidationStep parentStep) {
         Format format = Format.of (schema.getFormat ());
-        if (format == null || !supportsFormat(format))
+        if (!supportsFormat(format))
             return;
 
         UriStep step = new UriStep (schema, instance);
