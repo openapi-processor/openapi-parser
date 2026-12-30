@@ -1,4 +1,5 @@
 :json-schema-testsuite: https://github.com/json-schema-org/JSON-Schema-Test-Suite
+:icu4j: https://github.com/unicode-org/icu
 
 == json-schema-validator
 
@@ -37,9 +38,10 @@ It implements the `format` s as listed. See the limitations below.
 ** `contentMediaType`: not validated
 ** `contentEncoding`: not validated
 ** format: *date* (`java.time.LocalDate`)
+** format: *date-time* (`java.time.LocalDate`, `java.time.OffsetTime`)
 ** format: *time* (`java.time.OffsetTime`, see limitations)
 ** format: *idn-email* (not implemented)
-** format: *idn-hostname* (not implemented)
+** format: *idn-hostname* (code, see *hostname*)
 ** format: *iri* (not implemented)
 ** format: *iri-reference* (not implemented)
 ** format: *regex* (`java.util.regex.Pattern`, see limitations)
@@ -56,7 +58,7 @@ It implements the `format` s as listed. See the limitations below.
 * *draft-04* (http://json-schema.org/draft-04/schema#) => OpenAPI 3.0.x
 ** format: *date-time* (`java.time.OffsetDateTime`, see limitations)
 ** format: *email* (code)
-** format: *hostname* (code)
+** format: *hostname* (code, uses link:{icu4j}[icu4j] if found on classpath)
 ** format: *ipv4* (code)
 ** format: *ipv6* (code)
 ** format: *uri* (code)
