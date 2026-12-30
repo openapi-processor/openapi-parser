@@ -10,6 +10,9 @@ import io.openapiprocessor.jsonschema.schema.JsonInstance;
 import io.openapiprocessor.jsonschema.schema.JsonSchema;
 import io.openapiprocessor.jsonschema.validator.ValidatorSettings;
 import io.openapiprocessor.jsonschema.validator.steps.ValidationStep;
+import io.openapiprocessor.jsonschema.validator.support.HostnameValidator;
+import io.openapiprocessor.jsonschema.validator.support.HostnameValidatorIcu;
+import io.openapiprocessor.jsonschema.validator.support.HostnameValidatorSimple;
 
 import static io.openapiprocessor.jsonschema.support.Null.nonNull;
 
@@ -17,7 +20,19 @@ import static io.openapiprocessor.jsonschema.support.Null.nonNull;
  * validates hostname. Since Draft4.
  */
 public class Hostname {
+    private static final int MAX_HOSTNAME_LENGTH = 253;
+
+    private static final HostnameValidator validator = getValidator();
     private final ValidatorSettings settings;
+
+    private static HostnameValidator getValidator() {
+        try {
+            Class.forName("com.ibm.icu.text.IDNA");
+            return new HostnameValidatorIcu();
+        } catch (Throwable ignored) {
+            return new HostnameValidatorSimple();
+        }
+    }
 
     public Hostname (ValidatorSettings settings) {
         this.settings = settings;
@@ -51,7 +66,8 @@ public class Hostname {
     }
 
     private static boolean supportsFormat(Format format) {
-        return Format.HOSTNAME.equals(format);
+        return Format.HOSTNAME == format
+            || Format.IDN_HOSTNAME == format;
     }
 
     private String getInstanceValue (JsonInstance instance) {
@@ -59,45 +75,22 @@ public class Hostname {
     }
 
     private boolean isValid(String hostname) {
-        String[] labels = hostname.split ("\\.", -1);
-        if (labels.length == 0) {
+        if (hostname == null || hostname.isEmpty()) {
             return false;
         }
 
-        for (String value : labels) {
-            if (value.isEmpty()) {
-                return false;
-            }
-
-            if (!value.codePoints ().allMatch (this::isValidChar)) {
-                return false;
-            }
-
-            if (value.startsWith ("-") || value.endsWith ("-")) {
-                return false;
-            }
-
-            if (value.length () > 63) {
-                return false;
-            }
+        if (hostname.endsWith(".")) {
+            return false;
         }
 
-        return !hostname.isEmpty();
-    }
+        if (hostname.indexOf('_') >= 0) {
+            return false;
+        }
 
-    private boolean isValidChar (int c) {
-        return isNumber (c) || isLetter (c) || isDash (c);
-    }
+        if (hostname.length() > MAX_HOSTNAME_LENGTH) {
+            return false;
+        }
 
-    private boolean isNumber (int c) {
-        return c >= 48 && c <= 57;
-    }
-
-    private boolean isLetter (int c) {
-        return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
-    }
-
-    private boolean isDash (int c) {
-        return c == 45;
+        return validator.validate(hostname);
     }
 }

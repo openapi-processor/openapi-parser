@@ -11,6 +11,7 @@ dependencies {
 
     implementation(project(":io-interfaces"))
     implementation(libs.slf4j)
+    compileOnly(libs.icu)
 
     testImplementation(project(":io-snakeyaml"))
     testImplementation(project(":io-jackson3"))
@@ -19,6 +20,7 @@ dependencies {
     testImplementation(libs.jackson3.databind)
     testImplementation(libs.jackson3.yaml)
     testImplementation(libs.jackson3.kotlin)
+    testImplementation(libs.icu)
     testImplementation(libs.logback)
 }
 

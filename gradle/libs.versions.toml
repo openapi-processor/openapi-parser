@@ -21,6 +21,8 @@ jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin"
 snakeyaml = "org.yaml:snakeyaml:2.7"
 jsonpath = "com.jayway.jsonpath:json-path:3.0.0"
 
+icu = "com.ibm.icu:icu4j:79.1"
+
 checkerq = { module = "org.checkerframework:checker-qual", version.ref="checker" }
 
 kotest-bom = "io.kotest:kotest-bom:6.3.0"
