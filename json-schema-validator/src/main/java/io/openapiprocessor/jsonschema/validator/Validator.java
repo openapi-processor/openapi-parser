@@ -148,7 +148,7 @@ public class Validator {
             step.add (allStep);
         }
 
-        if (allOf.size () > 0 && step.countValid () != allOf.size ()) {
+        if (!allOf.isEmpty() && step.countValid () != allOf.size ()) {
             step.setInvalid ();
         }
 
@@ -169,7 +169,7 @@ public class Validator {
             step.add (anyStep);
         }
 
-        if (anyOf.size () > 0 && step.countValid () == 0) {
+        if (!anyOf.isEmpty() && step.countValid () == 0) {
             step.setInvalid ();
         }
 
@@ -189,7 +189,7 @@ public class Validator {
             step.add (oneStep);
         }
 
-        if (oneOf.size () > 0 && step.countValid () != 1) {
+        if (!oneOf.isEmpty() && step.countValid () != 1) {
             step.setInvalid ();
         }
 
