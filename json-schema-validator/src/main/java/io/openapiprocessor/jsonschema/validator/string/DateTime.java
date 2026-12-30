@@ -27,11 +27,12 @@ import static io.openapiprocessor.jsonschema.support.Null.nonNull;
  */
 public class DateTime {
     static final DateTimeFormatter STRICT_ISO_DATE_TIME;
+    static final DateTimeFormatter STRICT_ISO_DATE;
 
     static {
-        // limit number of year digits (rfc3339) of ISO_DATE_TIME
+        // more strict (rfc3339) version of ISO_DATE_TIME
         STRICT_ISO_DATE_TIME = new DateTimeFormatterBuilder()
-                .appendValue(ChronoField.YEAR, 4, 4, SignStyle.EXCEEDS_PAD)
+                .appendValue(ChronoField.YEAR, 4, 4, SignStyle.NEVER)
                 .appendLiteral('-')
                 .appendValue(ChronoField.MONTH_OF_YEAR, 2)
                 .appendLiteral('-')
@@ -46,6 +47,19 @@ public class DateTime {
                 .parseCaseSensitive()
                 .appendZoneRegionId()
                 .appendLiteral(']')
+                .toFormatter()
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        // more strict (rfc3339) version of ISO_DATE
+        STRICT_ISO_DATE = new DateTimeFormatterBuilder()
+                .appendValue(ChronoField.YEAR, 4, 4, SignStyle.NEVER)
+                .appendLiteral('-')
+                .appendValue(ChronoField.MONTH_OF_YEAR, 2)
+                .appendLiteral('-')
+                .appendValue(ChronoField.DAY_OF_MONTH, 2)
+                .parseCaseInsensitive()
+                .optionalStart()
+                .appendOffsetId()
                 .toFormatter()
                 .withResolverStyle(ResolverStyle.STRICT);
     }
@@ -120,7 +134,7 @@ public class DateTime {
     private static class DateParser implements Parser<LocalDate> {
         @Override
         public LocalDate parse (String value) {
-            return DateTimeFormatter.ISO_DATE.parse (value, LocalDate::from);
+            return STRICT_ISO_DATE.parse (value, LocalDate::from);
         }
     }
 
