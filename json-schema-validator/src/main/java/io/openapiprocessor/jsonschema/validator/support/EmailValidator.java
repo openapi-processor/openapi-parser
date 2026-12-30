@@ -9,6 +9,8 @@ package io.openapiprocessor.jsonschema.validator.support;
  * rfc5321, rfc5322
  */
 public class EmailValidator {
+    private static final String IPV6_TAG = "IPv6:";
+
     String email;
 
     public EmailValidator (String email) {
@@ -23,9 +25,6 @@ public class EmailValidator {
         String localPart = email.substring (0, endLocalPart);
         String domain = email.substring (endLocalPart + 1);
 
-        if (domain.isEmpty ())
-            return false;
-
         boolean validLocalPart = validateLocalPart (localPart);
         boolean validDomain = validateDomain (domain);
 
@@ -33,6 +32,9 @@ public class EmailValidator {
     }
 
     private boolean validateLocalPart (String localPart) {
+        if(localPart.isEmpty())
+            return false;
+
         int length = localPart.length ();
 
         char cStart = localPart.charAt (0);
@@ -45,7 +47,7 @@ public class EmailValidator {
 
         String source = localPart;
         if (quoted) {
-            source = localPart.substring (1, length - 2);
+            source = localPart.substring (1, length - 1);
         }
 
         // empty string is ok ...
@@ -60,6 +62,9 @@ public class EmailValidator {
     }
 
     private boolean validateDomain (String domain) {
+        if (domain.isEmpty ())
+            return false;
+
         int length = domain.length ();
 
         char cStart = domain.charAt (0);
@@ -70,6 +75,9 @@ public class EmailValidator {
         if (address && length < 2)
             return false;
 
+        if (hasBadDots (domain))
+            return false;
+
         String source = domain;
         if (address) {
             source = domain.substring (1, length - 1);
@@ -78,13 +86,17 @@ public class EmailValidator {
             if (ipv4)
                 return true;
 
-            boolean ipv6Tag = source.startsWith ("IPv6:");
-            if (!ipv6Tag)
-                return false;
+            if(source.length() > IPV6_TAG.length()) {
+                var ipv6Tag = source.substring(0, IPV6_TAG.length());
+                if(!IPV6_TAG.equalsIgnoreCase(ipv6Tag))
+                    return false;
 
-            String ipv6Source = source.substring ("IPv6:".length ());
-            boolean ipv6 = new IpV6Validator(ipv6Source).validate ();
-            return ipv6;
+                String ipv6Source = source.substring (IPV6_TAG.length ());
+                return new IpV6Validator(ipv6Source).validate ();
+            }
+
+            return false;
+
         } else {
             // todo use Hostname validator
             return isDomain (source);
@@ -129,6 +141,13 @@ public class EmailValidator {
         return stop + (quoted ? 1 : 0);
     }
 
+    private boolean hasBadDots(String source) {
+        if (source.startsWith (".") || source.endsWith ("."))
+            return true;
+
+        return source.contains("..");
+    }
+
     private boolean isDotString (String source) {
         if (source.startsWith (".") || source.endsWith ("."))
             return false;
@@ -147,16 +166,17 @@ public class EmailValidator {
     }
 
     private boolean isQuotedString (String source) {
-        for (int i = 0; i < source.length(); i++) {
-            if (!isQContent (source, i)) {
-                return false;
+        for (int i = 0; i < source.length (); i++) {
+            if (isQText (source, i)) {
+                continue;
             }
+            if (isQPair (source, i)) {
+                i++;
+                continue;
+            }
+            return false;
         }
         return true;
-    }
-
-    private boolean isQContent (String source, int pos) {
-        return isQText (source, pos) || isQPair (source, pos);
     }
 
     private boolean isAtom (char c) {
@@ -193,8 +213,11 @@ public class EmailValidator {
     }
 
     private boolean isQPair (String source, int pos) {
+        if (pos + 1 >= source.length ())
+            return false;
+
         char c = source.charAt (pos);
-        char e = source.charAt (pos);
+        char e = source.charAt (pos + 1);
         return c == BACK_SLASH && (e >= 32 && e <= 126);
     }
 
