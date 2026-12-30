@@ -68,6 +68,7 @@ val draft202012Extras = listOf(
     Settings("invalid ipv4 string is only an annotation by default", disableFormat()),
     Settings("invalid ipv6 string is only an annotation by default", disableFormat()),
     Settings("invalid hostname string is only an annotation by default", disableFormat()),
+    Settings("invalid idn-hostname string is only an annotation by default", disableFormat()),
     Settings("invalid date string is only an annotation by default", disableFormat()),
     Settings("invalid date-time string is only an annotation by default", disableFormat()),
     Settings("invalid time string is only an annotation by default", disableFormat()),
