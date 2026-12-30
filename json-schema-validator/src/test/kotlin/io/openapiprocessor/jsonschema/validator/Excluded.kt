@@ -71,3 +71,13 @@ val EXCLUDE_HOSTNAME = listOf(
     // Draft4, Draft6
     Exclude("hostname with consecutive hyphens (RFC1123)")
 )
+
+// optional/format/idn-hostname.json
+val EXCLUDE_IDN_HOSTNAME = listOf(
+    // accepted by icu
+    // Draft7, 201909, 202012
+    Exclude("A-label that decodes to a disallowed code point is invalid"),
+    Exclude("trailing ideographic full stop"),
+    Exclude("trailing fullwidth full stop"),
+    Exclude("trailing halfwidth ideographic full stop"),
+)

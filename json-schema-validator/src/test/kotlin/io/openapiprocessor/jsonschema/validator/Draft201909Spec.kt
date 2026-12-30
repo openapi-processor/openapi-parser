@@ -29,8 +29,6 @@ val draft201909Extras = listOf(
     // optional/format not implemented
     Exclude("idn-email.json"),
     // optional/format not implemented
-    Exclude("idn-hostname.json"),
-    // optional/format not implemented
     Exclude("iri.json"),
     // optional/format not implemented
     Exclude("iri-reference.json"),
@@ -45,6 +43,7 @@ val draft201909Extras = listOf(
     *EXCLUDE_DATE_TIME.toTypedArray(),
     *EXCLUDE_DATE.toTypedArray(),
     *EXCLUDE_HOSTNAME.toTypedArray(),
+    *EXCLUDE_IDN_HOSTNAME.toTypedArray(),
     *EXCLUDE_TIME.toTypedArray(),
 
     // optional/ecmascript-regex.json, too many fails to list them

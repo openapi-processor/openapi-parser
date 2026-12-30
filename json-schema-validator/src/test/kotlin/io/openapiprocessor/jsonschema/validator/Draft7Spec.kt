@@ -21,14 +21,6 @@ class Draft7Spec : FreeSpec({
 val draft7Extras = listOf(
     // optional/format/idn-email.json not implemented
     Exclude("idn-email.json"),
-
-    // optional/format/idn-hostname.json
-    // accepted by icu
-    Exclude("trailing ideographic full stop"),
-    Exclude("trailing fullwidth full stop"),
-    Exclude("trailing halfwidth ideographic full stop"),
-    Exclude("A-label that decodes to a disallowed code point is invalid"),
-
     // optional/format not implemented
     Exclude("iri.json"),
     // optional/format not implemented
@@ -44,6 +36,7 @@ val draft7Extras = listOf(
     *EXCLUDE_DATE_TIME.toTypedArray(),
     *EXCLUDE_DATE.toTypedArray(),
     *EXCLUDE_HOSTNAME.toTypedArray(),
+    *EXCLUDE_IDN_HOSTNAME.toTypedArray(),
     *EXCLUDE_TIME.toTypedArray(),
 
     // optional/content.json, not implemented
