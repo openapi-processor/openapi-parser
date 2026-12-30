@@ -19,11 +19,10 @@ class Draft4Spec: FreeSpec ({
 })
 
 val draft4Extras = listOf(
-    // (optional) ecmascript-regex.json, too many fails to list them
-    Exclude("ecmascript-regex.json"),
-    // (optional) date-time.json, supports all except leap second
-    Exclude("a valid date-time with a leap second, UTC"),
-    Exclude("a valid date-time with a leap second, with minus offset"),
-    // todo
-    Exclude("empty tokens in \$ref json-pointer")
+    // optional/format
+    *EXCLUDE_DATE_TIME.toTypedArray(),
+    *EXCLUDE_HOSTNAME.toTypedArray(),
+
+    // optional/ecmascript-regex.json, too many fails to list them
+    Exclude("ecmascript-regex.json")
 )
