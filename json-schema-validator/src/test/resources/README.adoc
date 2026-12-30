@@ -4,6 +4,28 @@
 
 JSON-Schema-Test-Suite is a git module to the official link:{json-schema-testsuite}[JSON Schema Test Suite].
 
+
+get changes from submodule repository
+
+    git submodule update --remote
+
+
+to update the test suite go to the submodule directory
+
+  cd cd json-schema-validator/src/test/resources/suites/JSON-Schema-Test-Suite
+
+verify current tag
+
+  git describe --tags --exact-match
+
+checkout new tag
+
+  git checkout tags/Test-JSON-Schema-Acceptance-1.041
+
+
+
+
+
 clone:
 
     git clone --recurse-submodules
@@ -11,15 +33,6 @@ clone:
 clone and update:
 
     git clone --recurse-submodules --remote-submodules
-
-
-get changes from submodule repository
-
-    git submodule update --remote
-
-move submodule
-
-    git mv old/submod new target directory
 
 was created with:
 
