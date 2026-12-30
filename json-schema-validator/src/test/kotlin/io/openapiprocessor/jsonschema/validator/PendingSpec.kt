@@ -10,9 +10,18 @@ import io.kotest.core.spec.style.FreeSpec
 import io.openapiprocessor.jsonschema.schema.Format
 import io.openapiprocessor.jsonschema.schema.SchemaVersion
 import io.openapiprocessor.jsonschema.validator.support.draftSpec
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.writeText
 
 @Ignored
 class PendingSpec : FreeSpec({
+
+    val manifest = Path.of("build/resources/test/suites/JSON-Schema-Test-Suite.txt")
+    Files.createDirectories(manifest.parent)
+
+    manifest.writeText("/suites/pending/pending.json\n")
+
 //    val settings = ValidatorSettingsDefaults.draft4()
 //    val settings = ValidatorSettingsDefaults.draft7()
 //    val settings = ValidatorSettingsDefaults.draft201909()
