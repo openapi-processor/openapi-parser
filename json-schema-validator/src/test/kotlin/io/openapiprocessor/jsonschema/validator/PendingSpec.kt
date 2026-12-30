@@ -26,7 +26,7 @@ class PendingSpec : FreeSpec({
 //    val settings = ValidatorSettingsDefaults.draft7()
 //    val settings = ValidatorSettingsDefaults.draft201909()
     val settings = ValidatorSettingsDefaults.draft202012()
-    settings.enableFormats(*Format.values())
+    settings.enableFormats(*Format.entries.toTypedArray())
 //    settings.version = SchemaVersion.Draft4
 //    settings.version = SchemaVersion.Draft6
 //    settings.version = SchemaVersion.Draft7
