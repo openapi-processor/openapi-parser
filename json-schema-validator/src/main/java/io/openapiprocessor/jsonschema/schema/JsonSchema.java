@@ -209,6 +209,10 @@ public interface JsonSchema {
         return null;
     }
 
+    default boolean hasEnum () {
+        return false;
+    }
+
     default Collection<JsonInstance> getEnum () {
         return List.of();
     }

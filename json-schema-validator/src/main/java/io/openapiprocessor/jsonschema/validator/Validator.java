@@ -212,14 +212,13 @@ public class Validator {
     }
 
     private void validateEnum (JsonSchema schema, JsonInstance instance, ValidationStep parentStep) {
-        Collection<JsonInstance> enums = schema.getEnum ();
-        if (enums.isEmpty ())
+        if (!schema.hasEnum())
             return;
 
         EnumStep step = new EnumStep (schema, instance);
 
         boolean valid = false;
-        for (JsonInstance value : enums) {
+        for (JsonInstance value : schema.getEnum ()) {
             if (instance.isEqual (value)) {
                 valid = true;
                 break;

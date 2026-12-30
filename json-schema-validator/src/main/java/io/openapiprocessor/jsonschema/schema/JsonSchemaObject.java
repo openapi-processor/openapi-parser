@@ -389,6 +389,11 @@ public class JsonSchemaObject implements JsonSchema {
     }
 
     @Override
+    public boolean hasEnum() {
+        return schemaObject.getRawValue(ENUM) != null;
+    }
+
+    @Override
     public Collection<JsonInstance> getEnum () {
         Object raw = schemaObject.getRawValue (ENUM);
         if (raw == null)
